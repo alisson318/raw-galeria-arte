@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const LINKS = [
   { href: "/", label: "Início" },
@@ -12,14 +12,35 @@ const LINKS = [
 ] as const;
 
 export default function GaleriaNav() {
+  const headerRef = useRef<HTMLElement>(null);
   const [solid, setSolid] = useState(false);
+  const [dark, setDark] = useState(true);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 8);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = (headerRef.current?.offsetHeight ?? 72) / 2;
+      setSolid(window.scrollY > 8);
+      setDark(
+        Array.from(document.querySelectorAll<HTMLElement>("[data-nav-tone='dark']")).some((el) => {
+          const box = el.getBoundingClientRect();
+          return box.top <= line && box.bottom >= line;
+        }),
+      );
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -43,10 +64,10 @@ export default function GaleriaNav() {
     };
   }, [open]);
 
-  const className = ["g-nav", solid && "is-solid", open && "is-open"].filter(Boolean).join(" ");
+  const className = ["g-nav", solid && "is-solid", dark && "is-dark", open && "is-open"].filter(Boolean).join(" ");
 
   return (
-    <header className={className}>
+    <header ref={headerRef} className={className}>
       <div className="g-wrap g-nav__inner">
         <Link href="/" className="g-nav__logo" onClick={() => setOpen(false)}>
           RAW

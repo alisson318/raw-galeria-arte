@@ -8,7 +8,9 @@ export default function GaleriaPage() {
       <GaleriaNav />
       <main>
         <GaleriaHero />
-        <JamileRagdollFooter />
+        <div data-nav-tone="dark">
+          <JamileRagdollFooter />
+        </div>
       </main>
     </>
   );
