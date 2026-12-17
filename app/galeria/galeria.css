@@ -15,6 +15,9 @@
   --serif: var(--font-newsreader), "Newsreader", Georgia, serif;
   --sans: var(--font-jost), "Jost", "Helvetica Neue", Arial, sans-serif;
   --mono: var(--font-dm-mono), "DM Mono", ui-monospace, monospace;
+  --font-serif: var(--serif);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
   --nav-h: 72px;
   --pad: 32px;
   --gutter: 24px;
@@ -93,7 +96,7 @@
 }
 
 .g-nav.is-dark {
-  color: var(--paper);
+  color: #f4f1ea;
 }
 
 .g-nav.is-solid {
@@ -102,8 +105,8 @@
 }
 
 .g-nav.is-solid.is-dark {
-  background: rgba(18, 17, 15, 0.72);
-  border-bottom-color: rgba(244, 243, 239, 0.1);
+  background: rgba(13, 12, 11, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
 }
@@ -677,6 +680,35 @@
   .galeria-root a.g-cta--solid::before,
   .g-card__canvas {
     transition: none;
+  }
+}
+
+.galeria-root .font-serif {
+  font-family: var(--serif);
+}
+
+.galeria-root .font-mono {
+  font-family: var(--mono);
+}
+
+@keyframes rawHeroProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.raw-hero-progress {
+  transform-origin: left center;
+  animation: rawHeroProgress 6500ms linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raw-hero-progress {
+    animation: none;
+    transform: scaleX(1);
   }
 }
 

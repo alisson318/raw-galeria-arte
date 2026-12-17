@@ -7,20 +7,21 @@ Read this file first in every new chat (Lote 2, Lote 3).
 
 | Lote | Scope | State |
 | --- | --- | --- |
-| 1 | `GaleriaNav` + `GaleriaHero` "Vernissage" (pivot rebuild) | Built, Gate 2 passed, waiting on Checkpoint 2 |
+| 1 | `GaleriaNav` + `GaleriaHero` (Architectural Exhibition Stage) | Built, verified at 1440/1280/390 |
 | 2 | Chapters 2–4 (Tese, Salas, Fundadora) | Not started (fresh chat) |
 | 3 | Chapter 5 (Para onde seguir), footer contact, `npm run build`, Gate 3 | Not started (fresh chat) |
 
-## Direction pivot (Dec 15, 2026)
+## Direction pivot (Dec 17, 2026)
 
-The first Lote 1 hero (beige two-column, text left / cropped `galeria-2.jpeg` right, scroll-to-full-bleed) was rejected: dry, generic, a black CTA with invisible text, and full-bleed exposed an AC unit and crowd backs. It also felt dead next to the 3D corridor on `/` and `JamileRagdollFooter`.
+Replaced the tilted-cards `arc-spread-hero` with a locked **Warm Architectural Obsidian (`#0D0C0B`) + Ivory (`#F4F1EA`) + Champagne (`#D6C197`)** exhibition-stage Hero. Upright framed artwork plinth (`aspect-[4/5]`), curtain `clip-path` wipe, subtle pointer parallax, synced museum wall label (*Cartela de Parede*), and 4-item interactive curatorial index with animated hairline progress.
 
-**New direction: High-Craft Tactile & Kinetic Contemporary Gallery.** Dramatic art direction, real spatial depth, sculptural/tactile motion, real artworks as the protagonists.
-
-- **Mode 2 — Experimental / Creative Coding** (was Mode 1). Galleries are a Mode 2 niche; GSAP 3D transforms + pointer physics, Three.js allowed per chapter with a mobile fallback.
-- **Profile A — Galeria (unchanged).** Serif display allowed, artwork first, social proof via press and curation. No Google stars, no review carousels, no invented numbers.
+**Locked palette & tone for `/galeria`:**
+- **Stage:** Warm Architectural Obsidian `#0D0C0B` (plinth `#151412`, inner stage `#100F0E`)
+- **Primary text / solid CTA fill:** Ivory `#F4F1EA`
+- **Accent / italic / progress / hover:** Champagne `#D6C197`
+- **Profile A — Galeria.** Serif display (`Newsreader`), sans (`Jost`), mono (`DM Mono`). Artwork first, no tilted/scattered cards.
 - Language PT-BR. **No colons in display or marketing copy.**
-- Page rhythm: dark stage hero → paper chapters (Lote 2) → black ragdoll footer.
+- Page rhythm: dark architectural exhibition-stage hero → paper chapters (Lote 2) → black ragdoll footer.
 
 ## 21st.dev reference patterns chosen
 
@@ -83,15 +84,13 @@ Rejected for now: liquid/helix/WebGL heroes (would compete with the `/` corridor
 - `.g-cta--ghost`: smoked bg + 42% paper border, `#F4F3EF` text in every state.
 - Selectors are `.galeria-root a.g-cta…` with literal hex per state (`:visited`, `:hover`, `:focus-visible`, `:active`) so no inherited link color can collide. Max one solid CTA per viewport.
 
-## Hero "Vernissage" (built)
+## Hero — Architectural Exhibition Stage (built)
 
-- **Copy:** eyebrow `A Galeria · Maringá, PR`; H1 *Uma obra* ***original*** (gilt italic) / *muda o ar da sala.*; CTAs **Explorar o acervo** → `/acervo`, **Agendar uma visita** → `#contato`; wall text (bottom-left) = the locked founder/curation sub; wall label (bottom-right) `Em exposição · 05 / 09` + title + artist · technique · size.
-- **Works (desktop 9, left → right):** Spikes, Aura Quadríptico, gold relief crop of `galeria-6.jpeg`, Cubo Blue, **Olhos I (center)**, Orange Ball, Silêncio Azul, Entre Ondas, Verte. **Mobile 5:** Aura, Cubo Blue, Olhos I, Orange Ball, Silêncio Azul. Every card links to `/acervo`.
-- **Sequence:** veil mark fades → front linen sheet sags and lifts → taupe sheet follows → works rise as a stacked deck → fan into the arc (expo.inOut, staggered from center) → H1 lines rise through masks → CTAs → wall text and label. About 3.7s total.
-- **Interaction (fine pointer):** arc pans against the cursor, each canvas tilts in 3D toward it, a warm spotlight follows the pointer, hover/focus lifts a work (`translateZ`), dims the others and updates the wall label.
-- **Touch:** canvases float gently (sine yoyo), the spotlight drifts.
-- **Scroll:** no pin. While the hero leaves, the arc rotates −9° around its ellipse center and rises; copy parallaxes and fades.
-- **Reduced motion:** no veil, final layout instantly, no float, no scroll scrub.
+- **Palette:** `#0D0C0B` obsidian stage, `#F4F1EA` ivory type & primary CTA, `#D6C197` champagne italic/accent/progress.
+- **Copy:** eyebrow `A Galeria · Maringá, PR` + live counter `01 / 04`; H1 *Uma obra* ***original*** (champagne italic) / *muda o ar da sala.*; subheadline (founder & curation); CTAs **Explorar o acervo** (`#F4F1EA` bg / `#0D0C0B` text → hover `#D6C197`) → `/acervo`, **Agendar uma visita** (hairline ghost) → `#contato`.
+- **Works (4 verified full-bleed):** `galeria-6.jpeg` (Relevo em Ouro), `essence-zeno.png` (Essence — Zeno Constantino), `damiana.png` (Damiana — Rafa Tulu), `pannellata.png` (Série Pannellata — Jamile Elias).
+- **Mechanics:** 12-column grid (7 cols editorial + 4-item curatorial index with `rawHeroProgress` 6500ms bar; 5 cols upright `4/5` plinth with curtain `clip-path` wipe, subtle pointer parallax, synced museum wall label, and prev/next controls). Pauses on hover; respects `prefers-reduced-motion`.
+- **Nav:** `GaleriaNav` starts transparent over `#0D0C0B` with `#F4F1EA` links and active underline on `A Galeria`, transitioning to `rgba(13, 12, 11, 0.92)` + `border-white/10` hairline on scroll.
 
 ## Media
 

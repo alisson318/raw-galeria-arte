@@ -1,386 +1,369 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-type Work = {
-  src: string;
+export interface FeaturedArtwork {
+  id: string;
   title: string;
   artist: string;
-  note: string;
-  ratio: number;
-  mobile: boolean;
-  focus?: string;
-  zoom?: number;
-};
-
-const WORKS: Work[] = [
-  { src: "/assets/acervo/spikes-formas.png", title: "Spikes", artist: "Jamile Elias", note: "Acrílica · 38 × 52 cm", ratio: 352 / 422, mobile: false },
-  { src: "/assets/acervo/aura-quadriptico.png", title: "Aura Quadríptico", artist: "Elvio Nobrega", note: "Aquarela · 28,5 × 37,5 cm", ratio: 393 / 530, mobile: true },
-  { src: "/assets/galeria-6.jpeg", title: "Relevo dourado", artist: "Vista da sala principal", note: "Rua José do Patrocínio, 558", ratio: 0.3, mobile: false, focus: "40% 37%", zoom: 2 },
-  { src: "/assets/acervo/cubo-blue.png", title: "Cubo Blue", artist: "Tatá Menotti", note: "Acrílica · 70 × 90 cm", ratio: 322 / 476, mobile: true },
-  { src: "/assets/acervo/olhos-1.png", title: "Olhos I", artist: "Jamile Elias", note: "Acrílica · 45 × 45 cm", ratio: 343 / 348, mobile: true },
-  { src: "/assets/acervo/orange-ball.png", title: "Orange Ball", artist: "Jamile Elias", note: "Acrílica e assemblagem · 31 × 31 cm", ratio: 427 / 422, mobile: true },
-  { src: "/assets/acervo/silencio-azul.png", title: "Silêncio Azul", artist: "Cibelle Amendola", note: "Colagem · 53 × 63 cm", ratio: 430 / 510, mobile: true },
-  { src: "/assets/acervo/entre-ondas.png", title: "Entre Ondas", artist: "Cibelle Amendola", note: "Colagem · 39 × 45 cm", ratio: 402 / 463, mobile: false },
-  { src: "/assets/acervo/verte-pantone.png", title: "Verte", artist: "Tatá Menotti", note: "Acrílica e minerais · 60 × 80 cm", ratio: 358 / 533, mobile: false },
-];
-
-const CENTER = 4;
-const REDUCED = "(prefers-reduced-motion: reduce)";
-const MOBILE = "(max-width: 767px)";
-const FINE = "(hover: hover) and (pointer: fine)";
-
-const VEIL_FULL = "M0 0 H100 V100 Q50 100 0 100 Z";
-const VEIL_SAG = "M0 0 H100 V46 Q50 96 0 46 Z";
-const VEIL_GONE = "M0 0 H100 V0 Q50 0 0 0 Z";
-
-type Slot = { x: number; y: number; rotation: number; width: number; height: number; zIndex: number };
-
-function arcLayout(stage: HTMLElement, copy: HTMLElement, ratios: number[], mobile: boolean) {
-  const W = stage.clientWidth;
-  const H = stage.clientHeight;
-  const n = ratios.length;
-  const cx = W / 2;
-  let cy: number;
-  let rx: number;
-  let ry: number;
-  let h: number;
-  let spread: number;
-
-  if (mobile) {
-    h = gsap.utils.clamp(110, 160, W * 0.37);
-    spread = 62;
-    const top = copy.offsetTop + copy.offsetHeight + 52 + h * 0.5;
-    const bottom = H - h * 0.5 - 28;
-    ry = Math.max((bottom - top) / (1 - Math.cos((spread * Math.PI) / 180)), h);
-    cy = bottom - ry;
-    rx = W * 0.5;
-  } else {
-    h = gsap.utils.clamp(150, 250, H * 0.25);
-    cy = H * 0.3;
-    rx = Math.min(W * 0.4, 660);
-    ry = H - cy - h * 0.5 - 40;
-    spread = 78;
-  }
-
-  const max = (spread * Math.PI) / 180;
-  const slots: Slot[] = ratios.map((ratio, i) => {
-    const t = -max + (2 * max * i) / (n - 1);
-    const height = h * (1 - 0.24 * (Math.abs(t) / max));
-    return {
-      x: cx + rx * Math.sin(t),
-      y: cy + ry * Math.cos(t),
-      rotation: ((Math.atan2(-ry * Math.sin(t), rx * Math.cos(t)) * 180) / Math.PI) * (mobile ? 0.32 : 0.55),
-      width: height * ratio,
-      height,
-      zIndex: n - Math.round(Math.abs(i - (n - 1) / 2)),
-    };
-  });
-
-  return { W, H, cx, cy, deckY: mobile ? cy + ry * 0.82 : H * 0.66, slots };
+  medium: string;
+  dimensions: string;
+  image: string;
+  alt: string;
+  objectPosition?: string;
 }
 
+const FEATURED_ARTWORKS: FeaturedArtwork[] = [
+  {
+    id: 'obra-01',
+    title: 'Relevo em Ouro',
+    artist: 'Acervo RAW',
+    medium: 'Relevo escultórico em exposição',
+    dimensions: 'Sala Principal',
+    image: '/assets/galeria-6.jpeg',
+    alt: 'Detalhe de obra em exposição na RAW Galeria de Arte',
+    objectPosition: '42% 38%',
+  },
+  {
+    id: 'obra-02',
+    title: 'Essence',
+    artist: 'Zeno Constantino',
+    medium: 'Acrílica espatulada sobre tela',
+    dimensions: 'Obra original',
+    image: '/assets/essence-zeno.png',
+    alt: 'Essence, pintura em acrílica espatulada de Zeno Constantino no acervo RAW',
+    objectPosition: 'center center',
+  },
+  {
+    id: 'obra-03',
+    title: 'Damiana',
+    artist: 'Rafa Tulu',
+    medium: 'Acrílica sobre tela',
+    dimensions: 'Obra original',
+    image: '/assets/damiana.png',
+    alt: 'Damiana, pintura contemporânea de Rafa Tulu no acervo RAW',
+    objectPosition: 'center center',
+  },
+  {
+    id: 'obra-04',
+    title: 'Série Pannellata',
+    artist: 'Jamile Elias',
+    medium: 'Acrílica sobre tela',
+    dimensions: 'Obra original',
+    image: '/assets/pannellata.png',
+    alt: 'Série Pannellata, pintura em camadas de Jamile Elias no acervo RAW',
+    objectPosition: 'center center',
+  },
+];
+
+const SLIDE_DURATION_MS = 6500;
+
 export default function GaleriaHero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [active, setActive] = useState<number | null>(null);
-  const shown = WORKS[active ?? CENTER];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [pointer, setPointer] = useState({ x: 0, y: 0 });
 
-  useGSAP(
-    () => {
-      const section = sectionRef.current;
-      if (!section) return;
-      const q = gsap.utils.selector(section);
-      const stage = q(".g-stage")[0] as HTMLElement;
-      const copy = q(".g-hero__copy")[0] as HTMLElement;
-      const arc = q(".g-arc")[0] as HTMLElement;
-      const pan = q(".g-arc__pan")[0] as HTMLElement;
-      const light = q(".g-stage__light")[0] as HTMLElement;
-      const allCards = q(".g-card") as HTMLElement[];
-      const reduce = window.matchMedia(REDUCED).matches;
-      const mobileMq = window.matchMedia(MOBILE);
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mediaQuery.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', onChange);
+    return () => mediaQuery.removeEventListener('change', onChange);
+  }, []);
 
-      let cards: HTMLElement[] = [];
-      let slots: Slot[] = [];
+  useEffect(() => {
+    if (isPaused || reducedMotion || FEATURED_ARTWORKS.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % FEATURED_ARTWORKS.length);
+    }, SLIDE_DURATION_MS);
+    return () => window.clearInterval(timer);
+  }, [isPaused, reducedMotion, activeIndex]);
 
-      const measure = () => {
-        const mobile = mobileMq.matches;
-        cards = allCards.filter((card) => !mobile || card.dataset.mobile === "true");
-        const geo = arcLayout(stage, copy, cards.map((card) => Number(card.dataset.ratio)), mobile);
-        slots = geo.slots;
-        gsap.set(arc, { transformOrigin: `${geo.cx}px ${geo.cy}px` });
-        cards.forEach((card, i) => gsap.set(card, { width: slots[i].width, height: slots[i].height, zIndex: slots[i].zIndex }));
-        return geo;
-      };
+  const current = FEATURED_ARTWORKS[activeIndex];
+  const formatIndex = (idx: number) => String(idx + 1).padStart(2, '0');
 
-      const settle = () => {
-        cards.forEach((card, i) =>
-          gsap.set(card, { x: slots[i].x, y: slots[i].y, rotation: slots[i].rotation, scale: 1, opacity: 1, xPercent: -50, yPercent: -50 }),
-        );
-      };
+  const handleNext = () =>
+    setActiveIndex((prev) => (prev + 1) % FEATURED_ARTWORKS.length);
 
-      const geo = measure();
-      gsap.set(light, { x: geo.cx, y: geo.H * 0.42 });
-      let intro: gsap.core.Timeline | null = null;
+  const handlePrev = () =>
+    setActiveIndex((prev) => (prev - 1 + FEATURED_ARTWORKS.length) % FEATURED_ARTWORKS.length);
 
-      if (reduce) {
-        settle();
-        section.dataset.intro = "done";
-      } else {
-        const mid = (cards.length - 1) / 2;
-        gsap.set(cards, {
-          xPercent: -50,
-          yPercent: -50,
-          x: (i: number) => geo.cx + (i - mid) * 7,
-          y: geo.deckY + 90,
-          rotation: (i: number) => (i - mid) * 2.6,
-          scale: 0.8,
-          opacity: 0,
-        });
-
-        intro = gsap
-          .timeline({ delay: 0.15, onComplete: () => (section.dataset.intro = "done") })
-          .to(q(".g-veil__mark"), { opacity: 0, y: -10, duration: 0.45, ease: "power2.in" }, 0)
-          .to(q(".g-veil__sheet--front"), { attr: { d: VEIL_SAG }, duration: 0.55, ease: "power2.in" }, 0.2)
-          .to(q(".g-veil__sheet--front"), { attr: { d: VEIL_GONE }, duration: 0.6, ease: "power3.out" }, 0.75)
-          .to(q(".g-veil__sheet--back"), { attr: { d: VEIL_SAG }, duration: 0.55, ease: "power2.in" }, 0.36)
-          .to(q(".g-veil__sheet--back"), { attr: { d: VEIL_GONE }, duration: 0.65, ease: "power3.out" }, 0.91)
-          .set(q(".g-veil"), { autoAlpha: 0 })
-          .to(cards, { y: geo.deckY, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.045 }, 0.7)
-          .to(
-            cards,
-            {
-              x: (i: number) => slots[i].x,
-              y: (i: number) => slots[i].y,
-              rotation: (i: number) => slots[i].rotation,
-              scale: 1,
-              duration: 1.5,
-              ease: "expo.inOut",
-              stagger: { each: 0.04, from: "center" },
-            },
-            1.45,
-          )
-          .fromTo(q(".g-hero__eyebrow"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 1.05)
-          .fromTo(q(".g-hero__line"), { y: 0, yPercent: 108 }, { y: 0, yPercent: 0, duration: 1.2, ease: "expo.out", stagger: 0.1 }, 1.15)
-          .fromTo(q(".g-hero__actions"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.7)
-          .fromTo(q(".g-hero__sub, .g-hero__label"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 2.2);
-      }
-
-      let frame = 0;
-      let size = `${geo.W}x${geo.H}`;
-      const ro = new ResizeObserver(() => {
-        if (`${stage.clientWidth}x${stage.clientHeight}` === size) return;
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
-          size = `${stage.clientWidth}x${stage.clientHeight}`;
-          intro?.progress(1);
-          measure();
-          settle();
-        });
-      });
-      ro.observe(stage);
-
-      if (reduce) {
-        return () => {
-          ro.disconnect();
-          cancelAnimationFrame(frame);
-        };
-      }
-
-      gsap
-        .timeline({ scrollTrigger: { trigger: section, start: "top top", end: "bottom top", scrub: 0.8 } })
-        .to(arc, { rotation: -9, y: () => -stage.clientHeight * 0.1, ease: "none" }, 0)
-        .to(copy, { y: () => -stage.clientHeight * 0.18, opacity: 0.15, ease: "none" }, 0);
-
-      const mm = gsap.matchMedia();
-
-      mm.add(FINE, () => {
-        const panX = gsap.quickTo(pan, "x", { duration: 1, ease: "power3" });
-        const panY = gsap.quickTo(pan, "y", { duration: 1, ease: "power3" });
-        const lightX = gsap.quickTo(light, "x", { duration: 0.7, ease: "power3" });
-        const lightY = gsap.quickTo(light, "y", { duration: 0.7, ease: "power3" });
-        const tilts = allCards.map((card) => {
-          const tilt = card.querySelector(".g-card__tilt");
-          return {
-            card,
-            rx: gsap.quickTo(tilt, "rotationX", { duration: 0.8, ease: "power3" }),
-            ry: gsap.quickTo(tilt, "rotationY", { duration: 0.8, ease: "power3" }),
-          };
-        });
-
-        const onMove = (event: PointerEvent) => {
-          const box = stage.getBoundingClientRect();
-          const px = event.clientX - box.left;
-          const py = event.clientY - box.top;
-          const nx = px / box.width - 0.5;
-          const ny = py / box.height - 0.5;
-          panX(-nx * 28);
-          panY(-ny * 18);
-          lightX(px);
-          lightY(py);
-          tilts.forEach((tilt) => {
-            const i = cards.indexOf(tilt.card);
-            if (i < 0) return;
-            tilt.ry(gsap.utils.clamp(-16, 16, ((px - slots[i].x) / box.width) * 34));
-            tilt.rx(gsap.utils.clamp(-12, 12, -((py - slots[i].y) / box.height) * 26));
-          });
-        };
-
-        const onLeave = () => {
-          panX(0);
-          panY(0);
-          tilts.forEach((tilt) => {
-            tilt.rx(0);
-            tilt.ry(0);
-          });
-        };
-
-        stage.addEventListener("pointermove", onMove);
-        stage.addEventListener("pointerleave", onLeave);
-        return () => {
-          stage.removeEventListener("pointermove", onMove);
-          stage.removeEventListener("pointerleave", onLeave);
-        };
-      });
-
-      mm.add(`not all and ${FINE}`, () => {
-        allCards.forEach((card, i) => {
-          gsap.to(card.querySelector(".g-card__tilt"), {
-            y: i % 2 ? 7 : -7,
-            rotation: i % 2 ? 1.2 : -1.2,
-            duration: 2.6 + (i % 3) * 0.45,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true,
-            delay: 2.6,
-          });
-        });
-        gsap.to(light, { x: () => stage.clientWidth * 0.7, duration: 7, ease: "sine.inOut", repeat: -1, yoyo: true });
-      });
-
-      return () => {
-        ro.disconnect();
-        cancelAnimationFrame(frame);
-        mm.revert();
-      };
-    },
-    { scope: sectionRef },
-  );
-
-  const lift = (card: HTMLElement, index: number) => {
-    setActive(index);
-    if (window.matchMedia(REDUCED).matches) return;
-    card.closest(".g-stage")?.classList.add("is-focusing");
-    card.classList.add("is-focus");
-    gsap.to(card.querySelector(".g-card__tilt"), { z: 70, duration: 0.6, ease: "power3.out", overwrite: "auto" });
-  };
-
-  const drop = (card: HTMLElement) => {
-    card.closest(".g-stage")?.classList.remove("is-focusing");
-    card.classList.remove("is-focus");
-    gsap.to(card.querySelector(".g-card__tilt"), { z: 0, duration: 0.7, ease: "power3.out", overwrite: "auto" });
+  const handleFrameMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (reducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setPointer({ x, y });
   };
 
   return (
     <section
-      ref={sectionRef}
-      className="g-hero"
-      data-intro="pending"
+      aria-label="Abertura RAW Galeria de Arte"
       data-nav-tone="dark"
-      aria-labelledby="galeria-hero-title"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => {
+        setIsPaused(false);
+        setPointer({ x: 0, y: 0 });
+      }}
+      className="relative min-h-[100svh] w-full overflow-hidden bg-[#0D0C0B] text-[#F4F1EA] flex flex-col justify-between pt-24 pb-8 sm:pt-28 lg:pt-32 lg:pb-12"
     >
-      <div className="g-stage">
-        <span className="g-stage__light" aria-hidden="true" />
-
-        <div className="g-hero__copy">
-          <p className="g-meta g-hero__eyebrow">A Galeria · Maringá, PR</p>
-          <h1 id="galeria-hero-title" className="g-hero__title">
-            <span className="g-hero__mask">
-              <span className="g-hero__line">
-                Uma obra <em>original</em>
-              </span>
-            </span>
-            <span className="g-hero__mask">
-              <span className="g-hero__line">muda o ar da sala.</span>
-            </span>
-          </h1>
-          <div className="g-hero__actions">
-            <Link href="/acervo" className="g-cta g-cta--solid">
-              <span>Explorar o acervo</span>
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.3" />
-              </svg>
-            </Link>
-            <a href="#contato" className="g-cta g-cta--ghost">
-              <span>Agendar uma visita</span>
-            </a>
+      {/* Ambient artwork color echo (subtle gallery wall lighting shift) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {FEATURED_ARTWORKS.map((work, idx) => (
+          <div
+            key={work.id}
+            className="absolute inset-0 transition-opacity duration-1000 ease-out"
+            style={{ opacity: idx === activeIndex ? 0.14 : 0 }}
+          >
+            <Image
+              alt=""
+              className="object-cover blur-3xl scale-110 saturate-75"
+              fill
+              sizes="100vw"
+              src={work.image}
+            />
           </div>
-        </div>
-
-        <div className="g-arc">
-          <div className="g-arc__pan">
-            {WORKS.map((work, index) => (
-              <Link
-                key={work.src}
-                href="/acervo"
-                className="g-card"
-                data-mobile={work.mobile}
-                data-ratio={work.ratio}
-                aria-label={`${work.title}, ${work.artist}. Ver no acervo`}
-                onPointerEnter={(event) => lift(event.currentTarget, index)}
-                onPointerLeave={(event) => drop(event.currentTarget)}
-                onFocus={(event) => lift(event.currentTarget, index)}
-                onBlur={(event) => drop(event.currentTarget)}
-              >
-                <span className="g-card__tilt">
-                  <span
-                    className="g-card__canvas"
-                    style={{ "--focus": work.focus ?? "50% 50%", "--zoom": work.zoom ?? 1 } as CSSProperties}
-                  >
-                    <Image
-                      src={work.src}
-                      alt=""
-                      fill
-                      sizes="(max-width: 767px) 34vw, 260px"
-                      loading="eager"
-                      fetchPriority={index === CENTER ? "high" : "auto"}
-                      draggable={false}
-                    />
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <aside className="g-hero__label" aria-live="polite">
-          <p className="g-meta">
-            Em exposição · {String((active ?? CENTER) + 1).padStart(2, "0")} / {String(WORKS.length).padStart(2, "0")}
-          </p>
-          <p className="g-hero__label-title">{shown.title}</p>
-          <p className="g-meta">
-            {shown.artist} · {shown.note}
-          </p>
-        </aside>
+        ))}
+        {/* Architectural track-light beam from top right + deep edge vignette */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 62% 52% at 74% 18%, rgba(214, 193, 151, 0.13) 0%, rgba(13, 12, 11, 0.62) 55%, #0D0C0B 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(13,12,11,0.75) 0%, rgba(13,12,11,0.18) 32%, rgba(13,12,11,0.88) 100%)',
+          }}
+        />
       </div>
 
-      <p className="g-hero__sub">
-        Fundada pela artista Jamile Elias, a RAW reúne nomes consagrados e novas vozes da arte contemporânea brasileira,
-        com curadoria sob medida para arquitetos, designers de interiores e colecionadores.
-      </p>
+      {/* Main 12-column architectural exhibition grid */}
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 lg:px-8 flex items-center">
+        <div className="grid w-full grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 items-center">
+          {/* LEFT COLUMN — Editorial Authority & Controls */}
+          <div className="lg:col-span-7 flex flex-col justify-between lg:pr-6">
+            <div>
+              {/* Eyebrow + live exhibition counter */}
+              <div className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#A8A297]">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#D6C197]" />
+                <span>A Galeria · Maringá, PR</span>
+                <span className="h-px w-8 bg-white/15" />
+                <span className="text-[#D6C197]">
+                  {formatIndex(activeIndex)} / {formatIndex(FEATURED_ARTWORKS.length - 1)}
+                </span>
+              </div>
 
-      <div className="g-veil" aria-hidden="true">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path className="g-veil__sheet g-veil__sheet--back" d={VEIL_FULL} />
-          <path className="g-veil__sheet g-veil__sheet--front" d={VEIL_FULL} />
-        </svg>
-        <p className="g-meta g-veil__mark">RAW Galeria de Arte · Maringá</p>
+              {/* Monumental H1 */}
+              <h1 className="font-serif font-light text-[clamp(2.75rem,5.2vw,5.4rem)] leading-[0.97] tracking-[-0.025em] text-[#F4F1EA]">
+                <span className="block">
+                  Uma obra{' '}
+                  <em className="font-light italic text-[#D6C197]">original</em>
+                </span>
+                <span className="block">muda o ar da sala.</span>
+              </h1>
+
+              {/* Subheadline */}
+              <p className="mt-6 max-w-[46ch] text-[15px] sm:text-[17px] leading-[1.65] font-light text-[#B8B2A7]">
+                Fundada pela artista Jamile Elias, a RAW reúne nomes consagrados e novas vozes da arte contemporânea brasileira, com curadoria sob medida para arquitetos, designers de interiores e colecionadores.
+              </p>
+
+              {/* Bulletproof High-Contrast CTAs */}
+              <div className="mt-9 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/acervo"
+                  style={{ backgroundColor: '#F4F1EA', color: '#0D0C0B' }}
+                  className="group inline-flex items-center gap-3 px-7 py-4 text-[12px] font-medium uppercase tracking-[0.16em] transition-all duration-300 hover:bg-[#D6C197] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D6C197]"
+                >
+                  <span>Explorar o acervo</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block transition-transform duration-300 group-hover:translate-x-1"
+                  >
+                    &rarr;
+                  </span>
+                </Link>
+
+                <a
+                  href="#contato"
+                  style={{ color: '#F4F1EA' }}
+                  className="inline-flex items-center gap-3 border border-white/20 px-7 py-4 text-[12px] font-normal uppercase tracking-[0.16em] transition-colors duration-300 hover:border-[#D6C197]/70 hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D6C197]"
+                >
+                  <span>Agendar uma visita</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Curatorial Exhibition Index (Interactive Switcher) */}
+            <div className="mt-12 lg:mt-16 pt-6 border-t border-white/[0.1]">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#8E887E]">
+                  Recorte em exposição
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E887E]">
+                  Rua José do Patrocínio, 558
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                {FEATURED_ARTWORKS.map((work, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={work.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      aria-pressed={isActive}
+                      className="group relative text-left pt-3 pb-1 transition-opacity duration-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#D6C197]"
+                    >
+                      {/* Top hairline track + animated fill */}
+                      <span className="absolute top-0 left-0 right-0 h-px bg-white/15 overflow-hidden">
+                        {isActive && (
+                          <span
+                            key={`progress-${activeIndex}`}
+                            className="raw-hero-progress block h-full w-full bg-[#D6C197]"
+                            style={{
+                              animationPlayState: isPaused ? 'paused' : 'running',
+                            }}
+                          />
+                        )}
+                      </span>
+
+                      <span
+                        className={`block font-mono text-[10px] tracking-[0.18em] transition-colors ${
+                          isActive
+                            ? 'text-[#D6C197]'
+                            : 'text-[#757068] group-hover:text-[#B8B2A7]'
+                        }`}
+                      >
+                        {formatIndex(idx)}
+                      </span>
+                      <span
+                        className={`mt-1 block truncate font-serif text-[15px] leading-snug transition-colors ${
+                          isActive
+                            ? 'text-[#F4F1EA]'
+                            : 'text-[#8E887E] group-hover:text-[#D5D0C7]'
+                        }`}
+                      >
+                        {work.title}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] font-light text-[#757068]">
+                        {work.artist}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN — Monumental Upright Framed Artwork Plinth */}
+          <div className="lg:col-span-5 flex flex-col">
+            <div
+              onMouseMove={handleFrameMouseMove}
+              onMouseLeave={() => setPointer({ x: 0, y: 0 })}
+              className="relative bg-[#151412] p-3 sm:p-4 border border-white/[0.09] shadow-[0_36px_90px_-24px_rgba(0,0,0,0.9)]"
+            >
+              {/* Subtle top gallery track-light rail accent */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-[#D6C197]/65 to-transparent"
+              />
+
+              {/* Upright Artwork Stage with Curtain Clip-Path Wipe */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#100F0E]">
+                {FEATURED_ARTWORKS.map((work, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <div
+                      key={work.id}
+                      aria-hidden={!isActive}
+                      className="absolute inset-0 will-change-transform"
+                      style={{
+                        zIndex: isActive ? 2 : 1,
+                        clipPath: isActive ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)',
+                        opacity: isActive ? 1 : 0,
+                        transition: reducedMotion
+                          ? 'opacity 300ms ease'
+                          : 'clip-path 950ms cubic-bezier(0.16, 1, 0.3, 1), opacity 650ms ease',
+                      }}
+                    >
+                      <div
+                        className="relative h-full w-full will-change-transform"
+                        style={{
+                          transform: isActive
+                            ? `scale(1.03) translate3d(${pointer.x * -7}px,${pointer.y * -7}px, 0)`
+                            : 'scale(1.1)',
+                          transition: reducedMotion
+                            ? 'none'
+                            : 'transform 900ms cubic-bezier(0.16, 1, 0.3, 1)',
+                        }}
+                      >
+                        <Image
+                          alt={work.alt}
+                          className="object-cover"
+                          fill
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          fetchPriority={idx === 0 ? 'high' : 'auto'}
+                          sizes="(max-width: 1024px) 92vw, 38vw"
+                          src={work.image}
+                          style={{ objectPosition: work.objectPosition ?? 'center center' }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Subtle museum lighting gradient inside frame */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-white/[0.05] via-transparent to-black/30"
+                />
+              </div>
+
+              {/* Synced Museum Wall Label (Cartela de Parede) */}
+              <div className="mt-4 flex items-end justify-between gap-4 border-t border-white/[0.08] pt-3.5 px-1">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#D6C197]">
+                    Obra em destaque · {formatIndex(activeIndex)}
+                  </p>
+                  <p className="mt-1 truncate font-serif italic text-[20px] leading-tight text-[#F4F1EA]">
+                    {current.title}
+                  </p>
+                  <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E988E]">
+                    {current.artist} · {current.medium} · {current.dimensions}
+                  </p>
+                </div>
+
+                {/* Minimal Prev / Next Controls */}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    aria-label="Obra anterior"
+                    className="flex h-9 w-9 items-center justify-center border border-white/15 text-[#F4F1EA] transition-colors hover:border-[#D6C197] hover:text-[#D6C197]"
+                  >
+                    &larr;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    aria-label="Próxima obra"
+                    className="flex h-9 w-9 items-center justify-center border border-white/15 text-[#F4F1EA] transition-colors hover:border-[#D6C197] hover:text-[#D6C197]"
+                  >
+                    &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
