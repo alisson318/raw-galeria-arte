@@ -7,21 +7,22 @@ Read this file first in every new chat (Lote 2, Lote 3).
 
 | Lote | Scope | State |
 | --- | --- | --- |
-| 1 | `GaleriaNav` + `GaleriaHero` (Architectural Exhibition Stage) | Built, verified at 1440/1280/390 |
+| 1 | `GaleriaNav` + `GaleriaHero` (Minimalist White-Cube Gallery Wall) | Built, verified at 1440x820 / 1440x900 / 390x844 |
 | 2 | Chapters 2–4 (Tese, Salas, Fundadora) | Not started (fresh chat) |
 | 3 | Chapter 5 (Para onde seguir), footer contact, `npm run build`, Gate 3 | Not started (fresh chat) |
 
 ## Direction pivot (Dec 17, 2026)
 
-Replaced the tilted-cards `arc-spread-hero` with a locked **Warm Architectural Obsidian (`#0D0C0B`) + Ivory (`#F4F1EA`) + Champagne (`#D6C197`)** exhibition-stage Hero. Upright framed artwork plinth (`aspect-[4/5]`), curtain `clip-path` wipe, subtle pointer parallax, synced museum wall label (*Cartela de Parede*), and 4-item interactive curatorial index with animated hairline progress.
+Replaced the dark exhibition-stage Hero with a calm, museum-grade minimalist **White-Cube Gallery Wall** on warm white (`#F6F5F1`) with crisp ink (`#161513`). Zero clutter: no dark background, no gold italic accents, no progress bars, no 4-tab switcher, no counters, no prev/next arrows, no heavy borders, no shadows.
 
 **Locked palette & tone for `/galeria`:**
-- **Stage:** Warm Architectural Obsidian `#0D0C0B` (plinth `#151412`, inner stage `#100F0E`)
-- **Primary text / solid CTA fill:** Ivory `#F4F1EA`
-- **Accent / italic / progress / hover:** Champagne `#D6C197`
-- **Profile A — Galeria.** Serif display (`Newsreader`), sans (`Jost`), mono (`DM Mono`). Artwork first, no tilted/scattered cards.
+- **Gallery wall:** Warm White `#F6F5F1` (artwork frame placeholder `#EAE8E1`)
+- **Primary text / solid CTA fill:** Crisp Ink `#161513` (hover `#33302B`)
+- **Body / Meta:** `#55514B` / `#7D7870`
+- **Hairline:** `rgba(22, 21, 19, 0.10)`
+- **Profile A — Galeria.** Serif display (`Newsreader`), sans (`Jost`), mono (`DM Mono`). Artwork first, quiet editorial typography.
 - Language PT-BR. **No colons in display or marketing copy.**
-- Page rhythm: dark architectural exhibition-stage hero → paper chapters (Lote 2) → black ragdoll footer.
+- Page rhythm: warm white-cube gallery hero → paper chapters (Lote 2) → black ragdoll footer.
 
 ## 21st.dev reference patterns chosen
 
@@ -64,33 +65,26 @@ Rejected for now: liquid/helix/WebGL heroes (would compete with the `/` corridor
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--paper` | `#F4F3EF` | Paper chapters, text on dark |
-| `--stone` | `#E9E7E1` | Image placeholders on paper |
-| `--ink` | `#1A1A1A` | Text on paper |
-| `--muted` / `--body` | `#6E6B66` / `#4A4744` | Meta / body on paper |
-| `--night` | `#12110F` | Hero stage (warm gallery black) |
-| `--linen` / `--taupe` | `#E8E2D6` / `#3A332B` | Veil sheets |
-| `--gilt` | `#D4B98A` | Italic accent, CTA hover fill, focus ring (from the gold relief) |
-| `--paper-soft` / `--paper-dim` | 72% / 60% paper | Body / meta on dark |
+| `--paper` | `#F6F5F1` | Warm white gallery wall, nav solid bg |
+| `--stone` | `#EAE8E1` | Artwork image placeholders |
+| `--ink` | `#161513` | Primary text, solid CTA fill |
+| `--muted` / `--body` | `#7D7870` / `#55514B` | Meta / body text |
+| `--hairline` | `rgba(22, 21, 19, 0.10)` | Subtle structural dividers & scrolled nav border |
 
-**Fonts:** `--serif` Newsreader 300 + italic, `--sans` Jost 300/400/500, `--mono` DM Mono 400.
-**Type:** Hero H1 `clamp(2.75rem, 1.1rem + 5.6vw, 7rem)`, leading 0.94, tracking -0.025em. Chapter H2 `clamp(2.25rem, 1rem + 3.4vw, 4.5rem)`. Body `clamp(1rem, 0.94rem + 0.3vw, 1.1875rem)`. Meta 11px mono uppercase, tracking 0.18em.
-**Grid:** max 1440px, gutter 24px, padding 32px desktop / 16px mobile. Chapters `py-24 lg:py-28`.
-**Nav:** 72px (56px mobile). Same metrics as `/acervo`. Over `[data-nav-tone="dark"]` the text is paper; scrolled over dark it becomes smoked glass `rgba(18,17,15,.72)` + blur; over paper it is solid paper + hairline. Open menu is always paper + ink.
+**Fonts:** `--serif` Newsreader 300/400 + italic, `--sans` Jost 300/400/500, `--mono` DM Mono 400.
+**Type:** Hero H1 `clamp(2.5rem, 4.6vw, 4.75rem)`, leading 0.98, tracking -0.025em. Body 15px, leading 1.6. Meta 11px mono uppercase, tracking 0.2em.
+**Grid:** max 1440px, padding 32px desktop / 16px mobile.
+**Nav:** 72px (56px mobile). Same metrics as `/acervo`. Starts transparent over `#F6F5F1` with `#161513` text and active underline on `A Galeria`; on scroll becomes solid `#F6F5F1` + `rgba(22, 21, 19, 0.10)` hairline (and switches to dark glass over `[data-nav-tone="dark"]` footer). Open menu is always paper + ink.
 
-## CTAs (fixed Lote 1 defect)
+## Hero — Minimalist White-Cube Gallery Wall (built)
 
-- `.g-cta--solid`: paper `#F4F3EF` bg, `#12110F` text; hover/focus a gilt fill wipes in, text stays `#12110F` (~10:1).
-- `.g-cta--ghost`: smoked bg + 42% paper border, `#F4F3EF` text in every state.
-- Selectors are `.galeria-root a.g-cta…` with literal hex per state (`:visited`, `:hover`, `:focus-visible`, `:active`) so no inherited link color can collide. Max one solid CTA per viewport.
-
-## Hero — Architectural Exhibition Stage (built)
-
-- **Palette:** `#0D0C0B` obsidian stage, `#F4F1EA` ivory type & primary CTA, `#D6C197` champagne italic/accent/progress.
-- **Copy:** eyebrow `A Galeria · Maringá, PR` + live counter `01 / 04`; H1 *Uma obra* ***original*** (champagne italic) / *muda o ar da sala.*; subheadline (founder & curation); CTAs **Explorar o acervo** (`#F4F1EA` bg / `#0D0C0B` text → hover `#D6C197`) → `/acervo`, **Agendar uma visita** (hairline ghost) → `#contato`.
-- **Works (4 verified full-bleed):** `galeria-6.jpeg` (Relevo em Ouro), `essence-zeno.png` (Essence — Zeno Constantino), `damiana.png` (Damiana — Rafa Tulu), `pannellata.png` (Série Pannellata — Jamile Elias).
-- **Mechanics:** 12-column grid (7 cols editorial + 4-item curatorial index with `rawHeroProgress` 6500ms bar; 5 cols upright `4/5` plinth with curtain `clip-path` wipe, subtle pointer parallax, synced museum wall label, and prev/next controls). Pauses on hover; respects `prefers-reduced-motion`.
-- **Nav:** `GaleriaNav` starts transparent over `#0D0C0B` with `#F4F1EA` links and active underline on `A Galeria`, transitioning to `rgba(13, 12, 11, 0.92)` + `border-white/10` hairline on scroll.
+- **Palette:** `#F6F5F1` warm white gallery wall, `#161513` crisp ink type & solid primary CTA (hover `#33302B`), `#55514B` body, `#7D7870` mono captions.
+- **Copy:** eyebrow `RAW Galeria de Arte · Maringá`; H1 *Uma obra original / muda o ar da sala.* (clean upright Newsreader, no italic/gold accents); concise founder/curation statement; CTAs **Explorar o acervo →** (`#161513` bg / `#F6F5F1` text) → `/acervo`, **Agendar visita** (subtle bottom hairline) → `#contato`.
+- **Works (3 calm, cohesive artworks fitting above the fold):**
+  1. `galeria-6.jpeg` — *Relevo em Ouro* · `Acervo RAW` (`md:col-span-5`)
+  2. `essence-zeno.png` — *Essence* · `Zeno Constantino` (`md:col-span-4`)
+  3. `pannellata.png` — *Série Pannellata* · `Jamile Elias` (`md:col-span-3`)
+- **Layout:** Quiet two-band `min-h-[100svh]` composition — top 12-column editorial band (7 cols headline + 5 cols statement & CTAs) over a hairline divider and bottom 12-column exhibition wall (`md:h-[40vh] md:min-h-[250px] md:max-h-[390px]`), zero shadows, zero borders, zero progress bars or carousels.
 
 ## Media
 

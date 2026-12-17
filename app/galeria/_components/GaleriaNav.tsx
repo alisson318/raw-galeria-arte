@@ -14,7 +14,7 @@ const LINKS = [
 export default function GaleriaNav() {
   const headerRef = useRef<HTMLElement>(null);
   const [solid, setSolid] = useState(false);
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
