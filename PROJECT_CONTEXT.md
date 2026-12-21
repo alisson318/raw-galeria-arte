@@ -8,7 +8,7 @@ Read this file first in every new chat (Lote 2, Lote 3).
 | Lote | Scope | State |
 | --- | --- | --- |
 | 1 | `GaleriaNav` + `GaleriaHero` (Minimalist White-Cube Gallery Wall) | Built, verified at 1440x820 / 1440x900 / 390x844 |
-| 2 | Chapters 2–4 (Tese, Salas, Fundadora) | Part 1 Tese built (`GaleriaManifesto.tsx`, Dec 21). Part 2 (Espaço, Artistas, Projetos) approved at Checkpoint 1, Dec 21. Part 3 Fundadora pending |
+| 2 | Chapters 2–4 (Tese, Salas, Fundadora) | Part 1 Tese built (`GaleriaManifesto.tsx`, Dec 21). Part 2 (Espaço, Artistas, Projetos) built Dec 21, verified 1440x900 + 390x844, build + slopscan clean. Part 3 Fundadora pending |
 | 3 | Chapter 5 (Para onde seguir), footer contact, `npm run build`, Gate 3 | Not started (fresh chat) |
 
 ## Direction pivot (Dec 17, 2026)
@@ -111,7 +111,7 @@ Rejected for now: liquid/helix/WebGL heroes (would compete with the `/` corridor
 **21st.dev mechanics adopted (rebuilt in GSAP + our tokens):** [Index List Image Gallery](https://21st.dev/@kedhareswer/components/index-list-carousel) → Artistas. [Interactive List Preview](https://21st.dev/@hyperiux/components/interactive-list-preview) → sliding hairline highlight on the active row.
 
 1. **`GaleriaEspaco` — 02 O espaço.** H2 *Paredes inteiras para olhar com calma.* `galeria-1/3/5` as a staggered portrait hang (12-col, 5/4/3, vertical offsets), differential parallax per photo (depth, no clip-path, so it doesn't repeat Part 1). Captions describe what is visible. Text link *Agendar visita* → `/contato`.
-2. **`GaleriaArtistas` — 03 Artistas.** Data from `app/acervo/prints-data.ts` (read-only import, 6 artists, 13 works). Left index of artists (serif name, techniques, n obras); right a stone "wall" with the active artist's works hung at **relative real scale** from their cm dimensions, mono wall label. Hover/focus/tap switches with clip wipe. Hairline CTA *Explorar o acervo* → `/acervo`. Zeno Constantino excluded (no work in `prints-data`).
+2. **`GaleriaArtistas` — 03 Artistas.** H2 *Quem está hoje nas paredes da RAW.* Data from `app/acervo/prints-data.ts` (read-only import, currently 5 artists, 11 works; counts are derived, never hardcoded). Wall = 240 cm wide, same scale for every artist; dimension parsing lives in `artwork-dimensions.ts`. Left index of artists (serif name, techniques, n obras); right a stone "wall" with the active artist's works hung at **relative real scale** from their cm dimensions, mono wall label. Hover/focus/tap switches with clip wipe. Hairline CTA *Explorar o acervo* → `/acervo`. Zeno Constantino excluded (no work in `prints-data`).
 3. **`GaleriaProjetos` — 04 Projetos sob medida.** H2 *A obra certa, na medida da parede.* Signature effect: **architect's elevation** (hairline SVG wall 360 cm, sofa 220 cm, floor, dimension lines) with real acervo images placed to scale on a 150 cm hanging axis. Toggle Obra única (Cubo Blue 70×90) / Par (Verte + Peach 60×80) / Conjunto (Pulso 4×23); dimension lines redraw. 3 steps in the Part 1 `dl` hairline pattern. The only solid CTA: *Iniciar um projeto* → `/contato`.
 
 **Commit-sheet.** 1ª ordem: dark luxe gallery with gold serif and masonry. 2ª ordem: brutalist white with giant mono numbers and marquees. Desvio: the architect's own language (elevation, cm, eixo) applied to real works. Background `L ≈ 0.96` (OKLCH of `#F4F3EF`) because the gallery's real walls are textured white under track light. House tells broken: no mono corner labels on photos (captions sit below, Inter Tight), no `01/05` counters or "scroll to explore".
@@ -141,4 +141,6 @@ Rejected for now: liquid/helix/WebGL heroes (would compete with the `/` corridor
 - A `ResizeObserver` fires once on `observe()`. Guard on a real size change or it fast-forwards the intro.
 - React compiler lint rejects `contextSafe` callbacks that read refs. Hover tweens use plain handlers + `closest()`.
 - The Cursor embedded browser runs at ~2fps, and GSAP lag smoothing stretches the 3.7s intro to ~100s. For layout QA, emulate `prefers-reduced-motion: reduce` (instant final state); for motion QA, wait for `data-intro="done"`.
+- SVG draw-on with `pathLength={1}` breaks under `vector-effect: non-scaling-stroke`. Use user-unit stroke widths.
+- `prefers-reduced-motion` emulation triggers a pre-existing hydration mismatch in `HeroContent` (`useReducedMotion`). Not Part 2.
 - The reset must be `:where(.galeria-root) a { color: inherit }` and CTAs need `.galeria-root a.g-cta` specificity with literal colors.

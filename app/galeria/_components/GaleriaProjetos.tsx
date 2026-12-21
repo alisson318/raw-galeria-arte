@@ -1,0 +1,486 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { artworkById, parseCm } from "./artwork-dimensions";
+import { HeroButton } from "./HeroButton";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+/** Elevation drawing in centimetres. Wall 360 × 280, sofa 220 wide, hanging axis 150 from the floor. */
+const VIEW = { x: -34, y: -22, w: 428, h: 336 };
+const WALL = { w: 360, h: 280 };
+const SOFA = { x: 70, w: 220 };
+const AXIS_Y = WALL.h - 150;
+const CENTER_X = SOFA.x + SOFA.w / 2;
+
+type Placed = { src: string; alt: string; x: number; y: number; w: number; h: number };
+
+function layout(ids: string[], gap: number) {
+  const pieces = ids.flatMap((id) => {
+    const work = artworkById(id);
+    const { w, h } = parseCm(work.dimensions);
+    return work.images.map((src, index) => ({
+      src,
+      alt:
+        work.images.length > 1
+          ? `${work.title}, peça ${index + 1} de ${work.images.length}, ${work.artist}`
+          : `${work.title}, ${work.artist}`,
+      w,
+      h,
+    }));
+  });
+  const total = pieces.reduce((sum, piece) => sum + piece.w, 0) + gap * (pieces.length - 1);
+  let cursor = CENTER_X - total / 2;
+  const placed: Placed[] = pieces.map((piece) => {
+    const x = cursor;
+    cursor += piece.w + gap;
+    return { ...piece, x, y: AXIS_Y - piece.h / 2 };
+  });
+  const top = Math.min(...placed.map((p) => p.y));
+  const bottom = Math.max(...placed.map((p) => p.y + p.h));
+  return { placed, left: CENTER_X - total / 2, right: CENTER_X + total / 2, top, bottom };
+}
+
+const COMPOSITIONS = [
+  {
+    id: "unica",
+    label: "Obra única",
+    caption: "Cubo Blue, Tatá Menotti · 70 × 90 cm",
+    ...layout(["cubo-blue"], 0),
+  },
+  {
+    id: "par",
+    label: "Par",
+    caption: "Verte e Peach, Tatá Menotti · 60 × 80 cm cada",
+    ...layout(["verte-pantone", "peach-pantone"], 10),
+  },
+  {
+    id: "conjunto",
+    label: "Conjunto",
+    caption: "Pulso, Dani Braido · 4 telas de 23 × 23 cm",
+    ...layout(["pulso"], 6),
+  },
+] as const;
+
+const STEPS = [
+  {
+    term: "Leitura do projeto",
+    detail:
+      "Planta, fotos ou render do ambiente, paleta de materiais e a luz que a parede recebe ao longo do dia.",
+  },
+  {
+    term: "Seleção ou encomenda",
+    detail:
+      "Obras do acervo escolhidas para aquele espaço, ou uma peça original encomendada a um artista da galeria na medida da parede.",
+  },
+  {
+    term: "Instalação",
+    detail:
+      "Altura, eixo e iluminação definidos com olhar de expografia, e montagem feita pela equipe da RAW no local.",
+  },
+] as const;
+
+const px = (cm: number, origin: number, span: number) => `${((cm - origin) / span) * 100}%`;
+const left = (cm: number) => px(cm, VIEW.x, VIEW.w);
+const top = (cm: number) => px(cm, VIEW.y, VIEW.h);
+
+const EASE = "power3.out";
+
+function DimLabel({
+  x,
+  y,
+  children,
+  vertical = false,
+}: {
+  x: number;
+  y: number;
+  children: string;
+  vertical?: boolean;
+}) {
+  return (
+    <span
+      data-dim-label
+      className="absolute whitespace-nowrap bg-[#EAE8E1] px-1 font-tight text-[9px] uppercase leading-none tracking-[0.14em] text-[#161513]/60 tabular-nums md:text-[10px]"
+      style={{
+        left: left(x),
+        top: top(y),
+        transform: `translate(-50%, -50%)${vertical ? " rotate(-90deg)" : ""}`,
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Stroke widths are in centimetres of the drawing; `pathLength` draw-ons break with non-scaling strokes. */
+const STROKE = {
+  fill: "none",
+  stroke: "#161513",
+  strokeWidth: 0.8,
+};
+
+export default function GaleriaProjetos() {
+  const rootRef = useRef<HTMLElement>(null);
+  const hasSwitched = useRef(false);
+  const [active, setActive] = useState(0);
+  const composition = COMPOSITIONS[active];
+  const { left: cl, right: cr, top: ct, bottom: cb } = composition;
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((group) => {
+          gsap.fromTo(
+            group.querySelectorAll("[data-reveal]"),
+            { opacity: 0, y: 24 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.9,
+              ease: EASE,
+              stagger: 0.09,
+              scrollTrigger: { trigger: group, start: "top 80%" },
+            },
+          );
+        });
+
+        gsap.fromTo(
+          "[data-hairline]",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 1.1,
+            ease: EASE,
+            stagger: 0.12,
+            scrollTrigger: { trigger: "[data-steps]", start: "top 85%" },
+          },
+        );
+
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: "[data-elevation]", start: "top 78%" },
+        });
+        tl.fromTo(
+          "[data-draw]",
+          { strokeDashoffset: 1 },
+          { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut", stagger: 0.05 },
+        )
+          .fromTo(
+            "[data-elevation] [data-piece]",
+            { autoAlpha: 0, y: -12 },
+            { autoAlpha: 1, y: 0, duration: 0.8, ease: EASE, stagger: 0.06 },
+            "-=0.7",
+          )
+          .fromTo(
+            "[data-dim]",
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.7, ease: "power2.out", stagger: 0.08 },
+            "-=0.4",
+          )
+          .fromTo(
+            "[data-dim-label]",
+            { autoAlpha: 0 },
+            { autoAlpha: 1, duration: 0.4, stagger: 0.04 },
+            "-=0.4",
+          );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef },
+  );
+
+  useGSAP(
+    () => {
+      if (!hasSwitched.current) return;
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap
+          .timeline()
+          .fromTo(
+            "[data-composition] [data-piece]",
+            { autoAlpha: 0, y: -12 },
+            { autoAlpha: 1, y: 0, duration: 0.7, ease: EASE, stagger: 0.06 },
+          )
+          .fromTo(
+            "[data-composition] [data-dim]",
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.6, ease: "power2.out", stagger: 0.08 },
+            "-=0.45",
+          )
+          .fromTo(
+            "[data-composition] [data-dim-label]",
+            { autoAlpha: 0 },
+            { autoAlpha: 1, duration: 0.35, stagger: 0.04 },
+            "-=0.35",
+          );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef, dependencies: [active], revertOnUpdate: true },
+  );
+
+  const select = (index: number) => {
+    if (index === active) return;
+    hasSwitched.current = true;
+    setActive(index);
+  };
+
+  const dimTop = ct - 12;
+  const dimRight = cr + 12;
+
+  return (
+    <section
+      ref={rootRef}
+      aria-labelledby="galeria-projetos-title"
+      className="relative w-full bg-[#F4F3EF] pt-24 pb-28 text-[#161513] md:pt-28 md:pb-36"
+    >
+      <div className="g-wrap">
+        <div className="flex w-full flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-[#C8C4BA] pt-5 font-tight text-[11px] uppercase tracking-[0.18em] text-[#161513]/55">
+          <span>
+            <span className="tabular-nums text-[#161513]">04</span>
+            <span className="mx-3 inline-block h-px w-6 translate-y-[-3px] bg-[#C8C4BA]" />
+            Projetos sob medida
+          </span>
+          <span>Arquitetura · Interiores · Coleção</span>
+        </div>
+
+        <div className="mt-14 grid grid-cols-1 gap-y-16 md:mt-20 lg:grid-cols-12 lg:gap-x-6">
+          <div data-reveal-group className="lg:col-span-5">
+            <h2
+              id="galeria-projetos-title"
+              data-reveal
+              className="font-instrument-serif text-[clamp(2.5rem,5vw,4.75rem)] font-normal leading-[1.02] tracking-[-0.03em] text-balance"
+            >
+              A obra certa, na medida da parede.
+            </h2>
+            <p
+              data-reveal
+              className="mt-8 max-w-[46ch] font-tight text-[16px] leading-[1.6] tracking-[-0.01em] text-[#161513]/75 text-pretty md:text-[17px]"
+            >
+              Cada parede tem uma medida, uma luz e uma rotina. Arquitetos,
+              designers de interiores e colecionadores trazem o projeto, e a RAW
+              chega à obra que cabe ali, do acervo ou encomendada a um artista
+              da galeria.
+            </p>
+
+            <dl data-steps className="mt-12">
+              {STEPS.map(({ term, detail }) => (
+                <div key={term} data-reveal className="relative py-5">
+                  <span
+                    data-hairline
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-px origin-left bg-[#C8C4BA]"
+                  />
+                  <div className="grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,11rem)_1fr] sm:gap-x-6">
+                    <dt className="font-tight text-[11px] uppercase leading-[1.9] tracking-[0.18em] text-[#161513]">
+                      {term}
+                    </dt>
+                    <dd className="font-tight text-[15px] leading-[1.55] tracking-[-0.01em] text-[#161513]/65">
+                      {detail}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+
+            <div data-reveal className="mt-10">
+              <HeroButton href="/contato" variant="primary">
+                Iniciar um projeto
+              </HeroButton>
+            </div>
+          </div>
+
+          <figure className="lg:col-span-7 lg:col-start-6 lg:pl-6">
+            <div
+              role="group"
+              aria-label="Composições na parede"
+              className="flex flex-wrap gap-x-6 gap-y-2 border-b border-[#C8C4BA]"
+            >
+              {COMPOSITIONS.map((item, index) => {
+                const isActive = index === active;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => select(index)}
+                    className={`relative -mb-px min-h-11 cursor-pointer border-b py-3 font-tight text-[13px] font-medium tracking-[-0.01em] transition-colors duration-300 ${
+                      isActive
+                        ? "border-[#161513] text-[#161513]"
+                        : "border-transparent text-[#161513]/45 hover:text-[#161513]/80"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              data-elevation
+              className="relative mt-6 w-full bg-[#EAE8E1]"
+              style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+                className="absolute inset-0 h-full w-full overflow-visible"
+              >
+                <g opacity={0.85}>
+                  <path data-draw pathLength={1} strokeDasharray="1" d={`M0 0 H${WALL.w}`} {...STROKE} />
+                  <path
+                    data-draw
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M-24 ${WALL.h} H${WALL.w + 24}`}
+                    {...STROKE}
+                    strokeWidth={1.3}
+                  />
+                  <path data-draw pathLength={1} strokeDasharray="1" d={`M0 0 V${WALL.h}`} {...STROKE} />
+                  <path data-draw pathLength={1} strokeDasharray="1" d={`M${WALL.w} 0 V${WALL.h}`} {...STROKE} />
+                  <path
+                    data-draw
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M0 ${WALL.h - 8} H${WALL.w}`}
+                    {...STROKE}
+                    opacity={0.4}
+                  />
+                  <path
+                    data-draw
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M${SOFA.x + 2} ${WALL.h - 4} V222 H90 V200 H270 V222 H${SOFA.x + SOFA.w - 2} V${WALL.h - 4} Z`}
+                    {...STROKE}
+                  />
+                  <path
+                    data-draw
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M90 238 H270 M180 200 V238 M90 238 V${WALL.h - 4} M270 238 V${WALL.h - 4} M${SOFA.x + 8} ${WALL.h - 4} V${WALL.h} M${SOFA.x + SOFA.w - 8} ${WALL.h - 4} V${WALL.h}`}
+                    {...STROKE}
+                    opacity={0.55}
+                  />
+                  <path
+                    data-draw
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d="M110 0 V7 M250 0 V7"
+                    {...STROKE}
+                  />
+                  <circle cx={110} cy={10} r={3} {...STROKE} />
+                  <circle cx={250} cy={10} r={3} {...STROKE} />
+                </g>
+
+                <path
+                  d={`M0 ${AXIS_Y} H${WALL.w}`}
+                  {...STROKE}
+                  strokeDasharray="3 4"
+                  strokeWidth={0.5}
+                  opacity={0.35}
+                />
+
+                <g opacity={0.55}>
+                  <path
+                    data-draw
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M-18 ${AXIS_Y} V${WALL.h} M-22 ${AXIS_Y} H-14 M-22 ${WALL.h} H-14`}
+                    {...STROKE}
+                  />
+                  <path
+                    data-draw
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M${WALL.w + 18} 0 V${WALL.h} M${WALL.w + 14} 0 H${WALL.w + 22} M${WALL.w + 14} ${WALL.h} H${WALL.w + 22}`}
+                    {...STROKE}
+                  />
+                  <path
+                    data-draw
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M${SOFA.x} ${WALL.h + 14} H${SOFA.x + SOFA.w} M${SOFA.x} ${WALL.h + 10} V${WALL.h + 18} M${SOFA.x + SOFA.w} ${WALL.h + 10} V${WALL.h + 18}`}
+                    {...STROKE}
+                  />
+                </g>
+
+                <g key={composition.id} data-composition opacity={0.75}>
+                  <path
+                    data-dim
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M${cl} ${dimTop} H${cr} M${cl} ${dimTop - 4} V${dimTop + 4} M${cr} ${dimTop - 4} V${dimTop + 4}`}
+                    {...STROKE}
+                  />
+                  <path
+                    data-dim
+                    pathLength={1}
+                    strokeDasharray="1"
+                    d={`M${dimRight} ${ct} V${cb} M${dimRight - 4} ${ct} H${dimRight + 4} M${dimRight - 4} ${cb} H${dimRight + 4}`}
+                    {...STROKE}
+                  />
+                </g>
+              </svg>
+
+              <div key={composition.id} data-composition className="absolute inset-0">
+                {composition.placed.map((piece) => (
+                  <div
+                    key={piece.src}
+                    data-piece
+                    className="absolute shadow-[0_1px_1px_rgba(22,21,19,0.10),0_12px_18px_-12px_rgba(22,21,19,0.45)]"
+                    style={{
+                      left: left(piece.x),
+                      top: top(piece.y),
+                      width: `${(piece.w / VIEW.w) * 100}%`,
+                      height: `${(piece.h / VIEW.h) * 100}%`,
+                    }}
+                  >
+                    <Image
+                      src={piece.src}
+                      alt={piece.alt}
+                      fill
+                      sizes="(min-width: 1024px) 14vw, 25vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+
+                <DimLabel x={CENTER_X} y={dimTop - 8}>
+                  {`${Math.round(cr - cl)} cm`}
+                </DimLabel>
+                <DimLabel x={dimRight + 9} y={(ct + cb) / 2} vertical>
+                  {`${Math.round(cb - ct)} cm`}
+                </DimLabel>
+              </div>
+
+              <DimLabel x={-18} y={(AXIS_Y + WALL.h) / 2} vertical>
+                Eixo 150 cm
+              </DimLabel>
+              <DimLabel x={WALL.w + 18} y={WALL.h / 2} vertical>
+                Pé-direito 280 cm
+              </DimLabel>
+              <DimLabel x={CENTER_X} y={WALL.h + 24}>
+                Sofá 220 cm
+              </DimLabel>
+            </div>
+
+            <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-[#C8C4BA] pt-3 font-tight text-[12px] leading-snug tracking-[-0.01em] text-[#161513]/60">
+              <span aria-live="polite" className="text-[#161513]">
+                {composition.caption}
+              </span>
+              <span>Elevação ilustrativa · parede de 3,60 m</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+}
