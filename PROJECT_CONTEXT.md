@@ -8,7 +8,7 @@ Read this file first in every new chat (Lote 2, Lote 3).
 | Lote | Scope | State |
 | --- | --- | --- |
 | 1 | `GaleriaNav` + `GaleriaHero` (Minimalist White-Cube Gallery Wall) | Built, verified at 1440x820 / 1440x900 / 390x844 |
-| 2 | Chapters 2–4 (Tese, Salas, Fundadora) | Not started (fresh chat) |
+| 2 | Chapters 2–4 (Tese, Salas, Fundadora) | Part 1 Tese built (`GaleriaManifesto.tsx`, Dec 21). Part 2 (Espaço, Artistas, Projetos) approved at Checkpoint 1, Dec 21. Part 3 Fundadora pending |
 | 3 | Chapter 5 (Para onde seguir), footer contact, `npm run build`, Gate 3 | Not started (fresh chat) |
 
 ## Direction pivot (Dec 17, 2026)
@@ -43,7 +43,7 @@ Rejected for now: liquid/helix/WebGL heroes (would compete with the `/` corridor
 - **Address (approved):** Rua José do Patrocínio, 558, Zona 04, Maringá, PR.
 - **WhatsApp:** (44) 99119-3568 `[CONFIRMAR]`. **Email:** `[CONFIRMAR]`. Alisson confirms both before Lote 3.
 - Artist roster: Zeno Constantino, Ana Laura B Kamien, Didó, Rafa Tulu, Elvio Nobrega, Dani Braido, Tatá Menotti, Cibelle Amendola, Jamile Elias.
-- Do NOT claim "primeira galeria de Maringá" (unverified).
+- "Primeira galeria de arte contemporânea de Maringá" approved by Alisson on Dec 21, 2026 (used in `GaleriaManifesto`). Still unverified by press.
 
 ## Stack
 
@@ -56,9 +56,10 @@ Rejected for now: liquid/helix/WebGL heroes (would compete with the `/` corridor
 
 - `app/galeria/layout.tsx` — Newsreader + DM Mono, `.galeria-root`, imports `galeria.css`.
 - `app/galeria/galeria.css` — tokens, nav, hero, all under `.galeria-root`.
-- `app/galeria/_components/GaleriaNav.tsx` — fixed nav, `/acervo` metrics, tone switch via `[data-nav-tone="dark"]`, mobile menu.
-- `app/galeria/_components/GaleriaHero.tsx` — "Vernissage" hero.
-- `app/galeria/page.tsx` — `GaleriaNav` → `GaleriaHero` → `<div data-nav-tone="dark">JamileRagdollFooter</div>`.
+- `GaleriaNav.tsx` was deleted. The route now uses the shared `Header` (mix-blend-difference) from `app/components/Header.tsx`.
+- `app/galeria/_components/GaleriaHero.tsx` — current Hero 3D: `PerspectiveBackground` tunnel + `HeroContent` (motion) + `GalleryOverlay`. Off-limits.
+- `app/galeria/_components/GaleriaManifesto.tsx` — Part 1. Off-limits.
+- `app/galeria/page.tsx` — `Header` → `GaleriaHero` → `GaleriaManifesto` → (Part 2) → `<div data-nav-tone="dark">JamileRagdollFooter</div>`.
 - **Never edit:** `app/components/Header.tsx`, `app/acervo/*`, `app/eventos/*`, `app/page.tsx`, home 3D files, `JamileRagdollFooter.tsx`.
 
 ## Tokens (`.galeria-root`)
@@ -96,11 +97,26 @@ Rejected for now: liquid/helix/WebGL heroes (would compete with the `/` corridor
 ## Narrative (page order)
 
 1. **Hero (Identidade)** — Vernissage, built.
-2. **Tese curatorial (Credibilidade)** — paper. Manifesto + ACIM quote + `galeria-6.jpeg` relief detail, masked reveals.
-3. **Salas (Desejo + Exploração)** — 3D curved carousel of works by artist (roster above), `galeria-1/3/5` as room views.
-4. **Da publicidade ao ateliê (Segurança)** — founder chapter, `a.png`, `galeria-4.jpeg`, YouTube `JA6_u6ZkBpk` behind an ink play facade.
-5. **Para onde seguir (Ação)** — gallery CTA block: Acervo, Eventos, Curadoria sob medida.
-6. **Footer** — `JamileRagdollFooter` (`#contato`), real contact lines in Lote 3.
+2. **Tese curatorial (Credibilidade)** — built as `GaleriaManifesto.tsx`. `#F4F3EF` paper, Instrument Serif + Inter Tight, `#C8C4BA` hairlines. Scroll-scrubbed thesis words, full `galeria-6.jpeg` in a clip-path reveal with inner parallax, positioning + 3 principles, ACIM quote. GSAP inside `gsap.matchMedia("(prefers-reduced-motion: no-preference)")`, so reduced motion shows the static final state.
+3. **Part 2 (Desejo + Exploração + Ação)** — `GaleriaEspaco`, `GaleriaArtistas`, `GaleriaProjetos`. Replaces the old "Salas" curved-carousel idea and absorbs "Para onde seguir". Plan below.
+4. **Part 3 Da publicidade ao ateliê (Segurança)** — founder chapter, `a.png`, `galeria-4.jpeg`, YouTube `JA6_u6ZkBpk` behind an ink play facade. Not started.
+5. **Footer** — `JamileRagdollFooter` (`#contato`).
+
+## Part 2 Build Plan (Dec 21, 2026)
+
+**Mode:** Hero stays Modo 2 (3D). Part 2 runs Modo 1 discipline (no WebGL). **Profile A.** Same type and surface as Part 1: `#F4F3EF` paper, Instrument Serif display, Inter Tight body, `#C8C4BA` hairlines, `#161513` ink, `#EAE8E1` stone. Chapter header row reuses Part 1 pattern (`02`, `03`, `04`). Sections sized by content (no `min-h-[100svh]`), `py-24 md:py-28`.
+
+**Scout evidence:** [Southern Guild, Awwwards SOTD](https://www.awwwards.com/sites/southern-guild) (artist list view), [Curatorial+Co.](https://curatorialandco.com/) (gallery + consultancy for built environments), [Indiewalls](https://discover.indiewalls.com/capabilities) (commission flow for designers). BR market clichés to avoid: [Apofenia](https://apofenia.art/pages/arquitetos-designers) 8-item numbered service grids with prazos, [Lincoln Lima](https://www.lincolnlima.com.br/services-1) "mais do que selecionar obras prontas", [Laart](https://laart.art.br/pages/corporativo) "extensão da equipe".
+
+**21st.dev mechanics adopted (rebuilt in GSAP + our tokens):** [Index List Image Gallery](https://21st.dev/@kedhareswer/components/index-list-carousel) → Artistas. [Interactive List Preview](https://21st.dev/@hyperiux/components/interactive-list-preview) → sliding hairline highlight on the active row.
+
+1. **`GaleriaEspaco` — 02 O espaço.** H2 *Paredes inteiras para olhar com calma.* `galeria-1/3/5` as a staggered portrait hang (12-col, 5/4/3, vertical offsets), differential parallax per photo (depth, no clip-path, so it doesn't repeat Part 1). Captions describe what is visible. Text link *Agendar visita* → `/contato`.
+2. **`GaleriaArtistas` — 03 Artistas.** Data from `app/acervo/prints-data.ts` (read-only import, 6 artists, 13 works). Left index of artists (serif name, techniques, n obras); right a stone "wall" with the active artist's works hung at **relative real scale** from their cm dimensions, mono wall label. Hover/focus/tap switches with clip wipe. Hairline CTA *Explorar o acervo* → `/acervo`. Zeno Constantino excluded (no work in `prints-data`).
+3. **`GaleriaProjetos` — 04 Projetos sob medida.** H2 *A obra certa, na medida da parede.* Signature effect: **architect's elevation** (hairline SVG wall 360 cm, sofa 220 cm, floor, dimension lines) with real acervo images placed to scale on a 150 cm hanging axis. Toggle Obra única (Cubo Blue 70×90) / Par (Verte + Peach 60×80) / Conjunto (Pulso 4×23); dimension lines redraw. 3 steps in the Part 1 `dl` hairline pattern. The only solid CTA: *Iniciar um projeto* → `/contato`.
+
+**Commit-sheet.** 1ª ordem: dark luxe gallery with gold serif and masonry. 2ª ordem: brutalist white with giant mono numbers and marquees. Desvio: the architect's own language (elevation, cm, eixo) applied to real works. Background `L ≈ 0.96` (OKLCH of `#F4F3EF`) because the gallery's real walls are textured white under track light. House tells broken: no mono corner labels on photos (captions sit below, Inter Tight), no `01/05` counters or "scroll to explore".
+
+**Confirmed by Alisson (Dec 21):** RAW installs the works on site, and brokers commissions of original works directly with gallery artists. Still no prazos or prices in copy.
 
 ## Motion rules
 

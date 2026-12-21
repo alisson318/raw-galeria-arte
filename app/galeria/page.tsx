@@ -1,13 +1,15 @@
+import Header from "../components/Header";
 import JamileRagdollFooter from "../components/JamileRagdollFooter";
 import GaleriaHero from "./_components/GaleriaHero";
-import GaleriaNav from "./_components/GaleriaNav";
+import GaleriaManifesto from "./_components/GaleriaManifesto";
 
 export default function GaleriaPage() {
   return (
     <>
-      <GaleriaNav />
+      <Header />
       <main>
         <GaleriaHero />
+        <GaleriaManifesto />
         <div data-nav-tone="dark">
           <JamileRagdollFooter />
         </div>

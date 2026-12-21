@@ -1,6 +1,26 @@
 import type { Metadata } from "next";
-import { DM_Mono, Newsreader } from "next/font/google";
+import {
+  DM_Mono,
+  Instrument_Serif,
+  Inter_Tight,
+  Newsreader,
+} from "next/font/google";
 import "./galeria.css";
+
+const instrumentSerif = Instrument_Serif({
+  weight: ["400"],
+  style: ["normal", "italic"],
+  display: "swap",
+  subsets: ["latin"],
+  variable: "--font-instrument-serif",
+});
+
+const interTight = Inter_Tight({
+  weight: ["400", "500", "600"],
+  display: "swap",
+  subsets: ["latin"],
+  variable: "--font-inter-tight",
+});
 
 const newsreader = Newsreader({
   weight: ["300", "400"],
@@ -24,5 +44,11 @@ export const metadata: Metadata = {
 };
 
 export default function GaleriaLayout({ children }: LayoutProps<"/galeria">) {
-  return <div className={`galeria-root ${newsreader.variable} ${dmMono.variable}`}>{children}</div>;
+  return (
+    <div
+      className={`galeria-root ${instrumentSerif.variable} ${interTight.variable} ${newsreader.variable} ${dmMono.variable}`}
+    >
+      {children}
+    </div>
+  );
 }
