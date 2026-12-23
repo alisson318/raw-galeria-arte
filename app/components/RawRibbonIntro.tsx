@@ -315,9 +315,10 @@ export default function RawRibbonIntro() {
     const onWheel = (event: WheelEvent) => {
       if (event.deltaY > 0) armDismiss();
     };
-    const onScroll = () => {
-      if (window.scrollY > 2) armDismiss();
-    };
+    const dismissTrigger = ScrollTrigger.create({
+      start: 2,
+      onEnter: armDismiss,
+    });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowDown" || event.key === "PageDown" || event.key === " ") {
         armDismiss();
@@ -334,7 +335,6 @@ export default function RawRibbonIntro() {
 
     window.addEventListener("resize", resize);
     window.addEventListener("wheel", onWheel, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
@@ -390,7 +390,7 @@ export default function RawRibbonIntro() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("scroll", onScroll);
+      dismissTrigger.kill();
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -17,6 +18,7 @@ import {
   formatBRL,
   type Artwork,
 } from "./prints-data";
+import { MobileMenu } from "@/components/ui/MobileMenu";
 
 const SMALL_QUERY =
   "(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)";
@@ -48,6 +50,14 @@ type View = "room" | "page" | "list";
 type Wall = "outer" | "inner";
 type Pose = { th: number; r: number; yaw: number; y: number; pitch: number };
 type Phase = "pre" | "intro" | "walk" | "focus";
+
+/** Maps legacy / unknown view tokens (e.g. ?view=museu) to a valid View. */
+function normalizeView(value: string | null | undefined): View {
+  if (value === "list" || value === "lista") return "list";
+  if (value === "page") return "page";
+  // "museu", "galeria", "room", missing, or anything else → gallery default
+  return "room";
+}
 
 type PrintData = {
   printIndex: number;
@@ -294,9 +304,22 @@ function mountGallery(options: {
   onOpenPrint: (printIndex: number, from: DOMRect) => void;
   onFocusChange: (focused: boolean) => void;
   onActivePrint: (printIndex: number) => void;
+  onWalkInteract?: () => void;
 }): GalleryApi {
-  const { gallery, veil, root, pill, getView, onOpenPrint, onFocusChange, onActivePrint } =
-    options;
+  const {
+    gallery,
+    veil,
+    root,
+    pill,
+    getView,
+    onOpenPrint,
+    onFocusChange,
+    onActivePrint,
+    onWalkInteract,
+  } = options;
+  const notifyWalkInteract = () => {
+    onWalkInteract?.();
+  };
 
   let disposed = false;
   const geometries: THREE.BufferGeometry[] = [];
@@ -320,14 +343,14 @@ function mountGallery(options: {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
-  renderer.setClearColor(0xe4e4e4, 1);
+  renderer.setClearColor(0xede7de, 1);
   gallery.insertBefore(renderer.domElement, veil);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe4e4e4);
-  scene.fog = new THREE.Fog(0xe4e4e4, 15, 54);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe5e5e5, 1.55));
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  scene.background = new THREE.Color(0xede7de);
+  scene.fog = new THREE.Fog(0xede7de, 15, 54);
+  scene.add(new THREE.HemisphereLight(0xfffaf2, 0xe5dcd0, 1.55));
+  scene.add(new THREE.AmbientLight(0xfff8ee, 0.55));
 
   const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100);
 
@@ -361,14 +384,14 @@ function mountGallery(options: {
     trackM(
       new THREE.MeshBasicMaterial({
         map: verticalGradient([
-          [0, "#D4D4D4"],
-          [0.1, "#E8E8E8"],
-          [0.26, "#F2F2F2"],
-          [0.7, "#EFEFEF"],
-          [0.93, "#DDDDDD"],
-          [0.984, "#C6C6C6"],
-          [0.99, "#6B6B6B"],
-          [1, "#555555"],
+          [0, "#DFD8CE"],
+          [0.1, "#EFEAE2"],
+          [0.26, "#F6F2EB"],
+          [0.7, "#F3EFE8"],
+          [0.93, "#E4DDD3"],
+          [0.984, "#CFC7BC"],
+          [0.99, "#6E655B"],
+          [1, "#585048"],
         ]),
         side: THREE.BackSide,
       }),
@@ -382,14 +405,14 @@ function mountGallery(options: {
     trackM(
       new THREE.MeshBasicMaterial({
         map: verticalGradient([
-          [0, "#CECECE"],
-          [0.1, "#E2E2E2"],
-          [0.28, "#ECECEC"],
-          [0.72, "#E8E8E8"],
-          [0.93, "#D5D5D5"],
-          [0.984, "#BEBEBE"],
-          [0.99, "#626262"],
-          [1, "#4E4E4E"],
+          [0, "#D9D1C7"],
+          [0.1, "#EAE4DB"],
+          [0.28, "#F2EDE5"],
+          [0.72, "#EEE8E0"],
+          [0.93, "#DDD5CA"],
+          [0.984, "#C7BEB2"],
+          [0.99, "#665E54"],
+          [1, "#514A42"],
         ]),
         side: THREE.FrontSide,
       }),
@@ -401,11 +424,11 @@ function mountGallery(options: {
   const floorTex = makeCanvas(1024, 1024, (ctx) => {
     const inner = 512 * (12.2 / 18);
     const gradient = ctx.createRadialGradient(512, 512, inner, 512, 512, 512);
-    gradient.addColorStop(0, "#9C9C9C");
-    gradient.addColorStop(0.09, "#B7B7B7");
-    gradient.addColorStop(0.5, "#C5C5C5");
-    gradient.addColorStop(0.91, "#B5B5B5");
-    gradient.addColorStop(1, "#989898");
+    gradient.addColorStop(0, "#A69E93");
+    gradient.addColorStop(0.09, "#BFB7AC");
+    gradient.addColorStop(0.5, "#CCC4B9");
+    gradient.addColorStop(0.91, "#BDB5AA");
+    gradient.addColorStop(1, "#A1998E");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 1024, 1024);
 
@@ -438,7 +461,7 @@ function mountGallery(options: {
 
   const ceiling = new THREE.Mesh(
     trackG(new THREE.CircleGeometry(R, 160)),
-    trackM(new THREE.MeshBasicMaterial({ color: 0xdfdfdf, side: THREE.BackSide })),
+    trackM(new THREE.MeshBasicMaterial({ color: 0xe9e2d8, side: THREE.BackSide })),
   );
   ceiling.rotation.x = -Math.PI / 2;
   ceiling.position.y = WALL_H;
@@ -446,17 +469,17 @@ function mountGallery(options: {
 
   const haloTex = makeCanvas(256, 256, (ctx) => {
     const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gradient.addColorStop(0, "rgba(255, 255, 255, 0.55)");
-    gradient.addColorStop(0.3, "rgba(255, 255, 255, 0.55)");
-    gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+    gradient.addColorStop(0, "rgba(255, 249, 240, 0.55)");
+    gradient.addColorStop(0.3, "rgba(255, 249, 240, 0.55)");
+    gradient.addColorStop(1, "rgba(255, 249, 240, 0)");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 256, 256);
   });
   const shadowTex = makeCanvas(256, 256, (ctx) => {
     const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gradient.addColorStop(0, "rgba(0, 0, 0, 0.25)");
-    gradient.addColorStop(0.28, "rgba(0, 0, 0, 0.25)");
-    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    gradient.addColorStop(0, "rgba(38, 28, 18, 0.24)");
+    gradient.addColorStop(0.28, "rgba(38, 28, 18, 0.24)");
+    gradient.addColorStop(1, "rgba(38, 28, 18, 0)");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 256, 256);
   });
@@ -477,8 +500,8 @@ function mountGallery(options: {
     }),
   );
   const woodFrameMat = trackM(new THREE.MeshBasicMaterial({ color: 0xc2b29b }));
-  const slimFrameMat = trackM(new THREE.MeshBasicMaterial({ color: 0xd2d2d2 }));
-  const placeholderMat = trackM(new THREE.MeshBasicMaterial({ color: 0xf2f2f2 }));
+  const slimFrameMat = trackM(new THREE.MeshBasicMaterial({ color: 0xd8d1c7 }));
+  const placeholderMat = trackM(new THREE.MeshBasicMaterial({ color: 0xf4f0e9 }));
   const labelMats = ARTWORKS.map(() =>
     trackM(
       new THREE.MeshBasicMaterial({
@@ -591,7 +614,7 @@ function mountGallery(options: {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       ctx.clearRect(0, 0, 640, 260);
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = "#1A1816";
       ctx.textBaseline = "alphabetic";
       ctx.font = `500 56px ${serif}, Newsreader, Georgia, serif`;
       ctx.fillText(artwork.artist, 30, 82);
@@ -1001,6 +1024,7 @@ function mountGallery(options: {
       if (!down.moved && Math.hypot(dx, dy) > 6) {
         down.moved = true;
         gallery.classList.add("is-grabbing");
+        notifyWalkInteract();
         if (intro) cancelIntro();
         if (phase === "focus") {
           down.suppress = true;
@@ -1049,6 +1073,7 @@ function mountGallery(options: {
       stepBack();
       return;
     }
+    notifyWalkInteract();
     const multiplier = event.deltaMode === 1 ? 33 : 1;
     target += -event.deltaY * 0.0016 * multiplier;
   };
@@ -1083,6 +1108,7 @@ function mountGallery(options: {
     },
     step(direction: number) {
       if (!booted) return;
+      notifyWalkInteract();
       if (intro) cancelIntro();
       if (phase === "focus") {
         stepBack();
@@ -1113,9 +1139,21 @@ export default function AcervoPage() {
   const apiRef = useRef<GalleryApi | null>(null);
   const viewRef = useRef<View>("room");
   const lastPrintRef = useRef<number | null>(null);
+  const previousViewRef = useRef<Exclude<View, "page">>("room");
+  const previousScrollRef = useRef(0);
 
   const [view, setView] = useState<View>("room");
   const [hintFocus, setHintFocus] = useState(false);
+  const [hintQuiet, setHintQuiet] = useState(false);
+  const hintQuietTimerRef = useRef(0);
+  const pulseHintQuietRef = useRef(() => {});
+  pulseHintQuietRef.current = () => {
+    setHintQuiet(true);
+    window.clearTimeout(hintQuietTimerRef.current);
+    hintQuietTimerRef.current = window.setTimeout(() => {
+      setHintQuiet(false);
+    }, 450);
+  };
   const [printIndex, setPrintIndex] = useState(0);
   const [flight, setFlight] = useState<{
     nonce: number;
@@ -1128,6 +1166,43 @@ export default function AcervoPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+
+  const rememberReturnView = useCallback(() => {
+    const current = viewRef.current;
+    if (current === "page") return;
+    previousViewRef.current = current;
+    if (current === "list") {
+      previousScrollRef.current = document.getElementById("list")?.scrollTop ?? 0;
+    } else {
+      previousScrollRef.current = 0;
+    }
+  }, []);
+
+  const goBackFromDetail = useCallback(() => {
+    if (viewRef.current !== "page") return;
+    const target = previousViewRef.current;
+    const scrollTop = previousScrollRef.current;
+    setFlight(null);
+    setDetailsOn(false);
+    setImageIn(false);
+    setSearchOpen(false);
+
+    const safeTarget = normalizeView(target);
+
+    if (safeTarget === "list") {
+      viewRef.current = "list";
+      setView("list");
+      requestAnimationFrame(() => {
+        const list = document.getElementById("list");
+        if (list) list.scrollTop = scrollTop;
+      });
+      return;
+    }
+
+    viewRef.current = "room";
+    setView("room");
+    apiRef.current?.returnToPrint(lastPrintRef.current);
+  }, []);
 
   const artwork = ARTWORKS[printIndex];
   const count = bag.length;
@@ -1158,6 +1233,28 @@ export default function AcervoPage() {
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get("view") ?? params.get("mode");
+    if (!raw) return;
+    // Legacy MUSEU links / bookmarks → gallery; never leave a blank museu screen.
+    if (normalizeView(raw) === "room" && viewRef.current !== "room") {
+      viewRef.current = "room";
+      setView("room");
+    }
+    if (raw === "museu") {
+      params.delete("view");
+      params.delete("mode");
+      const qs = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`,
+      );
+    }
+  }, []);
+
+  useEffect(() => {
     const gallery = galleryRef.current;
     const veil = veilRef.current;
     const pill = pillRef.current;
@@ -1171,6 +1268,7 @@ export default function AcervoPage() {
       pill,
       getView: () => viewRef.current,
       onOpenPrint: (index, from) => {
+        rememberReturnView();
         lastPrintRef.current = index;
         setImageIn(false);
         setDetailsOn(false);
@@ -1187,13 +1285,15 @@ export default function AcervoPage() {
       onActivePrint: (index) => {
         lastPrintRef.current = index;
       },
+      onWalkInteract: () => pulseHintQuietRef.current(),
     });
     apiRef.current = api;
     return () => {
+      window.clearTimeout(hintQuietTimerRef.current);
       api.destroy();
       apiRef.current = null;
     };
-  }, []);
+  }, [rememberReturnView]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -1215,6 +1315,10 @@ export default function AcervoPage() {
           setDrawerOpen(false);
           return;
         }
+        if (view === "page") {
+          goBackFromDetail();
+          return;
+        }
         if (view === "room") apiRef.current?.stepBackIfFocused();
         return;
       }
@@ -1229,7 +1333,7 @@ export default function AcervoPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, drawerOpen, searchOpen]);
+  }, [view, drawerOpen, searchOpen, goBackFromDetail]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -1268,6 +1372,7 @@ export default function AcervoPage() {
     let scrollDone = page.scrollTop <= 1;
     let revealed = false;
     let scrollTimer = 0;
+    let scrollRaf = 0;
     let anim: Animation | null = null;
 
     const reveal = () => {
@@ -1277,21 +1382,24 @@ export default function AcervoPage() {
       flyer.style.visibility = "hidden";
     };
 
-    const onScroll = () => {
+    const watchScrollTop = () => {
       if (page.scrollTop <= 1) {
-        page.removeEventListener("scroll", onScroll);
+        scrollRaf = 0;
         scrollDone = true;
         reveal();
+        return;
       }
+      scrollRaf = window.requestAnimationFrame(watchScrollTop);
     };
 
     if (page.scrollTop > 1) {
       page.scrollTo({ top: 0, behavior: smooth && !reduce ? "smooth" : "auto" });
       scrollDone = page.scrollTop <= 1;
       if (!scrollDone) {
-        page.addEventListener("scroll", onScroll, { passive: true });
+        scrollRaf = window.requestAnimationFrame(watchScrollTop);
         scrollTimer = window.setTimeout(() => {
-          page.removeEventListener("scroll", onScroll);
+          if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+          scrollRaf = 0;
           scrollDone = true;
           reveal();
         }, 1200);
@@ -1327,29 +1435,34 @@ export default function AcervoPage() {
     return () => {
       revealed = true;
       anim?.cancel();
-      page.removeEventListener("scroll", onScroll);
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
       window.clearTimeout(scrollTimer);
       flyer.style.visibility = "hidden";
     };
   }, [flight, printIndex]);
 
-  const openPrint = (index: number, from: HTMLElement, smooth: boolean) => {
-    lastPrintRef.current = index;
-    setImageIn(false);
-    setDetailsOn(false);
-    setPrintIndex(index);
-    setSearchOpen(false);
-    viewRef.current = "page";
-    setView("page");
-    setFlight((current) => ({
-      nonce: (current?.nonce ?? 0) + 1,
-      from: from.getBoundingClientRect(),
-      smooth,
-    }));
-  };
+  const openPrint = useCallback(
+    (index: number, from: HTMLElement | null, smooth: boolean) => {
+      rememberReturnView();
+      lastPrintRef.current = index;
+      setImageIn(false);
+      setDetailsOn(false);
+      setPrintIndex(index);
+      setSearchOpen(false);
+      viewRef.current = "page";
+      setView("page");
+      setFlight((current) => ({
+        nonce: (current?.nonce ?? 0) + 1,
+        from: from ? from.getBoundingClientRect() : null,
+        smooth,
+      }));
+    },
+    [rememberReturnView],
+  );
 
   const goGallery = () => {
     setSearchOpen(false);
+    setQuery("");
     if (viewRef.current === "room") return;
     viewRef.current = "room";
     setView("room");
@@ -1379,12 +1492,9 @@ export default function AcervoPage() {
     setDrawerOpen(true);
   };
 
-  const hintA = hintFocus
-    ? "CLIQUE NA OBRA PARA VER DETALHES"
-    : "ROLE OU ARRASTE PARA CAMINHAR";
-  const hintB = hintFocus
-    ? "ESC OU CLIQUE FORA PARA VOLTAR"
-    : "CLIQUE EM UMA OBRA PARA APROXIMAR";
+  const walkHint = hintFocus
+    ? "CLIQUE NA OBRA · ESC PARA VOLTAR"
+    : "ARRASTE PARA PERCORRER · CLIQUE NA OBRA";
 
   const listItems = view === "list" && (searchOpen || query) ? filtered : ARTWORKS.map((item, index) => ({ item, index }));
 
@@ -1396,14 +1506,20 @@ export default function AcervoPage() {
         </Link>
         <div className="nav-links">
           <Link href="/">Início</Link>
-          <button type="button" onClick={goGallery}>
+          <Link href="/galeria">A Galeria</Link>
+          <button type="button" className="is-active" onClick={goGallery}>
             Acervo
           </button>
-          <Link href="/#artistas">Artistas</Link>
-          <Link href="/#contato">Contato</Link>
+          <Link href="/eventos">Eventos</Link>
+          <Link href="/contato">Contato</Link>
         </div>
         <div className="nav-right">
-          <button type="button" className="search" onClick={openSearch}>
+          <button
+            type="button"
+            className="search"
+            aria-label="Buscar obra"
+            onClick={openSearch}
+          >
             <span className="search-label">Buscar obra…</span>
             <Glyph className="mag">
               <circle cx="11" cy="11" r="6.5" />
@@ -1429,6 +1545,13 @@ export default function AcervoPage() {
             </Glyph>
             <span className={count ? "bag-badge is-on" : "bag-badge"}>{count}</span>
           </button>
+          <MobileMenu
+            tone="light"
+            onAcervoNavigate={(event) => {
+              event.preventDefault();
+              goGallery();
+            }}
+          />
         </div>
       </header>
 
@@ -1437,6 +1560,7 @@ export default function AcervoPage() {
       </main>
 
       <div className={view === "room" ? "gui" : "gui is-dim"}>
+        <div className="gui-scrim" aria-hidden />
         <div className="arrows">
           <button type="button" aria-label="Obra anterior" onClick={() => apiRef.current?.step(-1)}>
             <Glyph>
@@ -1451,54 +1575,45 @@ export default function AcervoPage() {
             </Glyph>
           </button>
         </div>
-        <div className="hint">
-          <span className="mask">
-            <span className="line" data-reveal="line">
-              {hintA}
-            </span>
-          </span>
-          <span className="mask">
-            <span className="line" data-reveal="line">
-              {hintB}
-            </span>
-          </span>
-        </div>
-        <div className="toggle">
-          <button
-            type="button"
-            className={view === "list" ? "" : "is-on"}
-            onClick={goGallery}
-          >
-            GALERIA
-          </button>
-          <button type="button" className={view === "list" ? "is-on" : ""} onClick={goList}>
-            LISTA
-          </button>
-        </div>
         <div className="caption">
-          <div className="mask">
-            <div className="kicker line" data-reveal="line">
-              VOCÊ ESTÁ PERCORRENDO
-            </div>
+          <h1 className="headline">
+            <span className="mask">
+              <span className="line" data-reveal="line">
+                <span className="word">ACERVO</span>
+                <span className="word">RAW</span>
+              </span>
+            </span>
+          </h1>
+        </div>
+        <div className="hud-right">
+          <div className={hintQuiet ? "hint is-quiet" : "hint"}>
+            <span className="mask">
+              <span className="line" data-reveal="line">
+                {walkHint}
+              </span>
+            </span>
           </div>
-          <div className="caption-row">
-            <h1 className="headline">
-              <span className="mask">
-                <span className="line" data-reveal="line">
-                  <span className="word">ACERVO</span>
-                  <span className="word">RAW</span>
-                </span>
-              </span>
-            </h1>
-            <button type="button" className="enter" onClick={goList}>
-              <span className="mask">
-                <span className="line" data-reveal="line">
-                  VER TODAS AS OBRAS →
-                </span>
-              </span>
+          <div className="toggle">
+            <button
+              type="button"
+              className={view === "room" || view === "page" ? "is-on" : ""}
+              onClick={goGallery}
+            >
+              GALERIA
+            </button>
+            <button type="button" className={view === "list" ? "is-on" : ""} onClick={goList}>
+              LISTA
             </button>
           </div>
         </div>
+        <button type="button" className="enter group" onClick={goList}>
+          <span className="mask">
+            <span className="line" data-reveal="line">
+              VER TODAS AS OBRAS{" "}
+              <span className="enter-arrow">→</span>
+            </span>
+          </span>
+        </button>
       </div>
 
       <div ref={pillRef} className="pill">
@@ -1513,6 +1628,29 @@ export default function AcervoPage() {
         aria-label="Obra"
       >
         <div className="page-wrap">
+          <button
+            type="button"
+            className="page-back group"
+            onClick={goBackFromDetail}
+            aria-label="Voltar"
+          >
+            <svg
+              className="page-back-icon transition-transform duration-200 group-hover:-translate-x-1"
+              viewBox="0 0 16 16"
+              width="15"
+              height="15"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M10 3.5L5.5 8l4.5 4.5" />
+              <path d="M5.5 8H13" />
+            </svg>
+            <span>Voltar</span>
+          </button>
           <div className="page-grid">
             <div className="page-left">
               <div className="page-sticky">
@@ -1626,6 +1764,29 @@ export default function AcervoPage() {
         inert={view === "list" ? undefined : true}
         aria-label="Todas as obras"
       >
+        <button
+          type="button"
+          className="page-back list-back group"
+          onClick={goGallery}
+          aria-label="Voltar"
+        >
+          <svg
+            className="page-back-icon transition-transform duration-200 group-hover:-translate-x-1"
+            viewBox="0 0 16 16"
+            width="15"
+            height="15"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M10 3.5L5.5 8l4.5 4.5" />
+            <path d="M5.5 8H13" />
+          </svg>
+          <span>Voltar</span>
+        </button>
         <h2 className="list-title">ACERVO RAW — TODAS AS OBRAS</h2>
         {(searchOpen || query) && (
           <div className="list-search">

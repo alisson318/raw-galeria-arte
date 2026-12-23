@@ -32,6 +32,10 @@
  */
 
 import * as React from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 /* ----------------------------- pure parts ------------------------------- */
 
@@ -878,10 +882,15 @@ export default function InkRidges({
     root.addEventListener('pointerleave', onLeave)
 
     // scroll depth: redraw on scroll while the frame is on screen
-    const onScroll = () => {
+    const handleScrollDepth = () => {
       if (visible && opts.current.scrollDepth > 0 && !reducedMq.matches) kick()
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
+    const scrollTrigger = ScrollTrigger.create({
+      trigger: root,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: handleScrollDepth,
+    })
 
     const onVisibility = () => kick()
     document.addEventListener('visibilitychange', onVisibility)
@@ -917,7 +926,7 @@ export default function InkRidges({
       mo.disconnect()
       root.removeEventListener('pointermove', onPointer)
       root.removeEventListener('pointerleave', onLeave)
-      window.removeEventListener('scroll', onScroll)
+      scrollTrigger.kill()
       document.removeEventListener('visibilitychange', onVisibility)
       reducedMq.removeEventListener('change', onVisibility)
       scheme.removeEventListener('change', onTheme)

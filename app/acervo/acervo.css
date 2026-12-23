@@ -11,6 +11,7 @@
   --u: min(calc(100vw / 1440), calc(100vh / 900));
   --w: calc(100vw / 1440);
   --serif: var(--font-newsreader), "Newsreader", Georgia, serif;
+  --sans: var(--font-jost), "Jost", "Helvetica Neue", Arial, sans-serif;
   --mono: var(--font-dm-mono), "DM Mono", ui-monospace, monospace;
   --condensed: var(--font-oswald), "Oswald", "Arial Narrow", sans-serif;
 
@@ -33,7 +34,7 @@
   box-sizing: border-box;
 }
 
-.zestwell-root button {
+.zestwell-root button:not([data-part="trigger"]) {
   background: none;
   border: none;
   padding: 0;
@@ -75,8 +76,8 @@
   z-index: 30;
   display: flex;
   align-items: center;
-  height: calc(58 * var(--u));
-  padding: 0 calc(27 * var(--u));
+  height: 72px;
+  padding: 0 calc(32 * var(--u));
   background: transparent;
   border-bottom: 1px solid transparent;
   transition: background 0.3s;
@@ -89,18 +90,19 @@
 
 .zestwell-root .logo {
   margin-right: calc(36 * var(--u));
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: calc(24 * var(--u));
-  letter-spacing: 0.04em;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 23px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  line-height: 1;
   min-height: 24px;
 }
 
 .zestwell-root .nav-links {
   display: flex;
   align-items: center;
-  gap: calc(22 * var(--u));
+  gap: 26px;
 }
 
 .zestwell-root .nav-links button,
@@ -113,9 +115,11 @@
   border: 0;
   background: none;
   line-height: 1;
-  font-family: inherit;
-  font-size: max(11px, calc(13.5 * var(--u)));
-  opacity: 0.85;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  opacity: 0.88;
 }
 
 .zestwell-root .nav-links button:hover,
@@ -123,25 +127,32 @@
   opacity: 1;
 }
 
+.zestwell-root .nav-links .is-active {
+  font-weight: 500;
+  opacity: 1;
+  box-shadow: inset 0 -1px 0 currentColor;
+}
+
 .zestwell-root .nav-right {
   display: flex;
   align-items: center;
-  gap: calc(14 * var(--u));
+  gap: 14px;
   margin-left: auto;
+  height: 32px;
 }
 
 .zestwell-root .search {
   display: flex;
   align-items: center;
-  gap: calc(6 * var(--u));
-  width: calc(168 * var(--u));
-  height: calc(27 * var(--u));
-  padding: 0 calc(6 * var(--u)) 0 calc(11 * var(--u));
+  gap: 6px;
+  width: 178px;
+  height: 32px;
+  padding: 0 8px 0 12px;
   border: 1px solid var(--ink-35);
   border-radius: 99px;
   color: var(--ink-60);
   font-family: var(--mono);
-  font-size: max(11px, calc(12 * var(--u)));
+  font-size: 12px;
   text-align: left;
 }
 
@@ -151,18 +162,18 @@
 }
 
 .zestwell-root .mag {
-  width: calc(12 * var(--u));
-  height: calc(12 * var(--u));
+  width: 12px;
+  height: 12px;
   flex: none;
 }
 
 .zestwell-root .search kbd {
-  padding: 0 calc(4 * var(--u));
+  padding: 0 4px;
   border: 1px solid var(--ink-15);
   border-radius: 4px;
   color: var(--ink-35);
   font-family: var(--mono);
-  font-size: max(11px, calc(9 * var(--u)));
+  font-size: 10px;
   line-height: 1.5;
 }
 
@@ -170,12 +181,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: calc(27 * var(--u));
-  padding: 0 calc(10 * var(--u));
+  height: 32px;
+  padding: 0 12px;
   border: 1px solid var(--ink-35);
   border-radius: 99px;
   font-family: var(--mono);
-  font-size: max(11px, calc(10.5 * var(--u)));
+  font-size: 11px;
 }
 
 .zestwell-root .chevron {
@@ -188,13 +199,13 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: max(24px, calc(26 * var(--u)));
-  height: max(24px, calc(26 * var(--u)));
+  width: 32px;
+  height: 32px;
 }
 
 .zestwell-root .icon-btn svg {
-  width: calc(18 * var(--u));
-  height: calc(18 * var(--u));
+  width: 18px;
+  height: 18px;
 }
 
 .zestwell-root .bag-badge {
@@ -261,6 +272,28 @@
   user-select: none;
 }
 
+.zestwell-root .gui-scrim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 170px;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(244, 243, 239, 0.78) 0%,
+    rgba(244, 243, 239, 0.36) 52%,
+    rgba(244, 243, 239, 0) 100%
+  );
+}
+
+.zestwell-root .arrows,
+.zestwell-root .hud-right,
+.zestwell-root .hint,
+.zestwell-root .caption,
+.zestwell-root .enter {
+  z-index: 1;
+}
+
 .zestwell-root .arrows,
 .zestwell-root .toggle,
 .zestwell-root .enter {
@@ -296,75 +329,122 @@
   color: var(--wall);
 }
 
-.zestwell-root .hint {
+.zestwell-root .hud-right {
   position: absolute;
-  right: calc(27 * var(--u));
-  bottom: calc(229 * var(--u));
-  text-align: right;
+  top: 50px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.zestwell-root .hint {
+  position: static;
+  text-align: center;
   font-family: var(--mono);
-  font-size: max(11px, calc(10 * var(--u)));
-  letter-spacing: 0.12em;
-  line-height: 1.65;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
   text-transform: uppercase;
+  color: #1e1e1e;
+  opacity: 0.9;
+  transition: opacity 0.3s ease;
+}
+
+@media (min-width: 640px) {
+  .zestwell-root .hint {
+    font-size: 12px;
+  }
+}
+
+.zestwell-root .hint.is-quiet {
+  opacity: 0.35;
 }
 
 .zestwell-root .toggle {
-  position: absolute;
-  right: calc(29 * var(--u));
-  bottom: calc(174 * var(--u));
+  position: static;
   display: flex;
-  gap: calc(2 * var(--u));
-  padding: calc(2 * var(--u));
-  border: 1px solid var(--ink-35);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
   border-radius: 99px;
+  background: transparent;
 }
 
 .zestwell-root .toggle button {
-  height: max(24px, calc(22 * var(--u)));
-  padding: 0 calc(14 * var(--u));
+  padding: 6px 16px;
   border-radius: 99px;
   font-family: var(--mono);
-  font-size: max(11px, calc(9.5 * var(--u)));
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  color: #1a1a1a;
+  background: transparent;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.zestwell-root .toggle button:hover {
+  color: #000000;
 }
 
 .zestwell-root .toggle button.is-on {
-  background: #000000;
+  background: #111111;
+  color: #ffffff;
+}
+
+.zestwell-root .toggle button.is-on:hover {
   color: #ffffff;
 }
 
 .zestwell-root .caption {
   position: absolute;
-  left: calc(25 * var(--u));
-  bottom: calc(30 * var(--u));
-}
-
-.zestwell-root .caption-row {
-  display: inline-flex;
-  align-items: baseline;
-  gap: calc(24 * var(--u));
-  flex-wrap: wrap;
+  left: 40px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: visible;
 }
 
 .zestwell-root .kicker {
   width: max-content;
-  margin: 0 0 calc(10 * var(--u)) calc(3 * var(--u));
+  margin: 0 0 6px;
+  padding-left: 2px;
   font-family: var(--mono);
-  font-size: max(11px, calc(11.5 * var(--u)));
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+  color: #262626;
 }
 
 .zestwell-root .headline {
   margin: 0;
+  padding-bottom: 4px;
+  overflow: visible;
   font-family: var(--condensed);
   font-weight: 600;
   font-size: calc(140 * var(--u));
-  line-height: 0.82;
+  line-height: 0.94;
   letter-spacing: 0.005em;
   white-space: nowrap;
   transform: scaleX(0.9);
   transform-origin: left bottom;
+}
+
+.zestwell-root .headline .mask {
+  overflow: visible;
+  padding-bottom: 4px;
+}
+
+.zestwell-root.booting .headline .mask {
+  overflow: hidden;
 }
 
 .zestwell-root .headline .word + .word::before {
@@ -372,11 +452,16 @@
 }
 
 .zestwell-root .enter {
-  position: static;
+  position: absolute;
+  top: auto;
+  left: auto;
+  right: 40px;
+  bottom: 32px;
+  transform: none;
   margin: 0;
-  margin-bottom: calc(9 * var(--u));
-  padding-bottom: calc(2 * var(--u));
-  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  color: #262626;
   font-family: var(--mono);
   font-size: max(11px, calc(11 * var(--u)));
   letter-spacing: 0.12em;
@@ -384,15 +469,52 @@
   white-space: nowrap;
   min-height: 24px;
   flex: none;
+  pointer-events: auto;
+  transition: color 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .zestwell-root .hud-right {
+    top: 58px;
+  }
+
+  .zestwell-root .caption {
+    left: 56px;
+    bottom: 32px;
+  }
+
+  .zestwell-root .enter {
+    right: 56px;
+    bottom: 40px;
+  }
+
+  .zestwell-root .toggle button {
+    padding: 8px 20px;
+  }
+}
+
+.zestwell-root .enter:hover {
+  color: #000000;
 }
 
 .zestwell-root .enter .mask {
   display: inline-block;
 }
 
+.zestwell-root .enter-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.zestwell-root .enter:hover .enter-arrow {
+  transform: translateX(4px);
+}
+
+.zestwell-root .gui.is-dim .gui-scrim,
 .zestwell-root .gui.is-dim .arrows,
-.zestwell-root .gui.is-dim .hint,
-.zestwell-root .gui.is-dim .caption {
+.zestwell-root .gui.is-dim .hud-right,
+.zestwell-root .gui.is-dim .caption,
+.zestwell-root .gui.is-dim .enter {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -501,6 +623,32 @@
 
 .zestwell-root .page-wrap {
   padding-top: calc(96 * var(--w));
+}
+
+.zestwell-root .page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 calc(18 * var(--w)) calc(184 * var(--w) - 4px);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  color: #525252;
+  font-family: var(--mono);
+  font-size: max(11px, calc(11 * var(--w)));
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.zestwell-root .page-back:hover {
+  color: #000000;
+}
+
+.zestwell-root .page-back-icon {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
 }
 
 .zestwell-root .page-grid {
@@ -895,6 +1043,10 @@
   transition: opacity 0.3s, visibility 0s;
 }
 
+.zestwell-root .page-back.list-back {
+  margin: 0 0 calc(18 * var(--w));
+}
+
 .zestwell-root .list-title {
   margin: 0 0 calc(36 * var(--w));
   font-family: var(--condensed);
@@ -1114,6 +1266,14 @@
   font-size: max(11px, calc(17 * var(--w)));
 }
 
+/* Mobile navigation breakpoint aligned with Tailwind md (768px) */
+
+@media (max-width: 767px) {
+  .zestwell-root .nav-links {
+    display: none;
+  }
+}
+
 /* Small screens: any of the three conditions collapses units to 1px. */
 
 @media (max-width: 819px),
@@ -1125,19 +1285,41 @@
   }
 
   .zestwell-root .nav {
-    height: 52px;
+    height: 56px;
     padding: 0 16px;
   }
 
   .zestwell-root .logo {
     margin-right: 0;
-    font-size: 19px;
+    font-size: 21px;
   }
 
-  .zestwell-root .nav-links,
-  .zestwell-root .search,
   .zestwell-root .currency {
     display: none;
+  }
+
+  .zestwell-root .nav-right {
+    gap: 10px;
+    height: auto;
+  }
+
+  .zestwell-root .search {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    border-color: var(--ink-15);
+    color: var(--ink);
+  }
+
+  .zestwell-root .search-label,
+  .zestwell-root .search kbd {
+    display: none;
+  }
+
+  .zestwell-root .search .mag {
+    width: 16px;
+    height: 16px;
   }
 
   .zestwell-root .icon-btn.bag {
@@ -1150,35 +1332,37 @@
     height: 20px;
   }
 
-  .zestwell-root .hint {
-    top: 62px;
-    right: 16px;
+  .zestwell-root .hud-right {
+    top: 44px;
+    left: 50%;
+    right: auto;
     bottom: auto;
-    left: 16px;
+    transform: translateX(-50%);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .zestwell-root .hint {
     font-size: 11px;
-    text-align: left;
+    text-align: center;
   }
 
   .zestwell-root .caption {
-    right: 16px;
+    right: auto;
     bottom: 100px;
-    left: 14px;
+    left: 40px;
   }
 
   .zestwell-root .kicker {
-    font-size: 11px;
-  }
-
-  .zestwell-root .caption-row {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
   }
 
   .zestwell-root .headline {
     font-size: min(22vw, 18vh);
-    line-height: 0.84;
+    line-height: 0.94;
     white-space: normal;
     transform: none;
   }
@@ -1193,10 +1377,11 @@
   }
 
   .zestwell-root .enter {
-    position: static;
-    display: inline-block;
-    margin-top: 0;
-    margin-bottom: 0;
+    top: auto;
+    left: auto;
+    right: 24px;
+    bottom: 32px;
+    transform: none;
   }
 
   .zestwell-root .hero {
@@ -1220,19 +1405,23 @@
     height: 44px;
   }
 
-  .zestwell-root .toggle {
-    right: 16px;
-    bottom: 30px;
-  }
-
   .zestwell-root .toggle button {
-    height: 26px;
+    padding: 6px 14px;
   }
 
   .zestwell-root .page-wrap {
     max-width: 680px;
     margin: 0 auto;
     padding: 64px 20px 0;
+  }
+
+  .zestwell-root .page-back {
+    margin: 0 0 16px -4px;
+    font-size: 11px;
+  }
+
+  .zestwell-root .page-back.list-back {
+    margin: 0 0 16px;
   }
 
   .zestwell-root .page-grid {
@@ -1336,6 +1525,24 @@
 
   .zestwell-root .caption {
     bottom: 18px;
+    left: 16px;
+  }
+
+  .zestwell-root .enter {
+    top: auto;
+    left: auto;
+    right: 16px;
+    bottom: 18px;
+    transform: none;
+  }
+
+  .zestwell-root .hud-right {
+    top: 56px;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translateX(-50%);
+    gap: 0;
   }
 
   .zestwell-root .headline {
@@ -1356,12 +1563,6 @@
     bottom: 24px;
     left: auto;
     flex-direction: row;
-  }
-
-  .zestwell-root .toggle {
-    top: 60px;
-    right: 16px;
-    bottom: auto;
   }
 }
 

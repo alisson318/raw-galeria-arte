@@ -150,7 +150,7 @@ export default function Acervo() {
         <div className="flex w-full items-center px-8 py-20 lg:w-[45%] lg:px-16 lg:py-32">
           <div className="w-full max-w-xl">
             <div
-              className={`mb-8 flex items-center gap-4 transition-all duration-500 ease-out ${fadeClass}`}
+              className={`mb-8 flex items-center gap-4 transition-[opacity,transform] duration-500 ease-out ${fadeClass}`}
             >
               <span className="h-px w-10 bg-white/40" />
               <span className="text-xs tracking-[0.2em] text-zinc-500 uppercase">
@@ -160,19 +160,19 @@ export default function Acervo() {
             </div>
 
             <h2
-              className={`${playfair.className} mb-4 text-4xl font-medium tracking-tight text-white transition-all duration-500 ease-out md:text-5xl lg:text-6xl ${fadeClass}`}
+              className={`${playfair.className} mb-4 text-4xl font-medium tracking-tight text-white transition-[opacity,transform] duration-500 ease-out md:text-5xl lg:text-6xl ${fadeClass}`}
             >
               {currentSlide.title}
             </h2>
 
             <p
-              className={`mb-6 text-sm tracking-[0.18em] text-zinc-400 uppercase transition-all duration-500 ease-out ${fadeClass}`}
+              className={`mb-6 text-sm tracking-[0.18em] text-zinc-400 uppercase transition-[opacity,transform] duration-500 ease-out ${fadeClass}`}
             >
               {currentSlide.subtitle}
             </p>
 
             <p
-              className={`mb-10 text-base leading-relaxed font-light text-zinc-400 transition-all duration-500 ease-out md:text-lg ${fadeClass}`}
+              className={`mb-10 text-base leading-relaxed font-light text-zinc-400 transition-[opacity,transform] duration-500 ease-out md:text-lg ${fadeClass}`}
             >
               {currentSlide.description}
             </p>

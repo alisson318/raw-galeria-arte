@@ -981,7 +981,7 @@ export default function JamileRagdollFooter() {
   return (
     <footer
       id="contato"
-      className="relative h-screen min-h-[680px] overflow-hidden border-t border-white/15 bg-black text-white"
+      className="relative h-screen min-h-[680px] scroll-mt-24 overflow-hidden border-t border-white/15 bg-black text-white"
     >
       <div id="jamile-ragdoll" ref={stageRef} className="absolute inset-0 h-full w-full">
         {RIG.map((part) => (

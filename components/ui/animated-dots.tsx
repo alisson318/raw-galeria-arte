@@ -113,7 +113,7 @@ export const AnimatedDots: React.FC<AnimatedDotsProps> = ({
           colorIncrement,
         );
         ctx.globalAlpha = opacity;
-        ctx.globalCompositeOperation = blendMode;
+        ctx.globalCompositeOperation = blendMode as GlobalCompositeOperation;
 
         if (this.velocity >= height + this.radius) {
           this.velocity = 0;

@@ -328,10 +328,10 @@ function MobileStory({ handClass }: { handClass: string }) {
         </p>
         <p className="font-serif max-w-[440px] text-2xl md:text-3xl leading-[1.32]">
           <span className="text-black">
-            Reunimos artistas que dão forma ao nosso tempo{" "}
+            Reunimos artistas que dão forma ao nosso tempo,{" "}
           </span>
           <span className="text-neutral-500">
-            — de talentos emergentes a nomes consolidados — com obras originais
+            de talentos emergentes a nomes consolidados, com obras originais
             selecionadas pela força técnica, textura e verdade poética.
           </span>
         </p>
@@ -361,7 +361,7 @@ function MobileStory({ handClass }: { handClass: string }) {
             série.{" "}
           </span>
           <span className="text-black">
-            Acreditamos na arte original como ponto de virada — onde curadoria,
+            Acreditamos na arte original como ponto de virada. Curadoria,
             arquitetura e sensibilidade se encontram para criar ambientes
             irrepetíveis.
           </span>
@@ -437,8 +437,8 @@ function DesktopPaper() {
         Curadoria autoral
       </p>
       <p className="raw-copy raw-at" style={at(112, 26, 36)}>
-        <b>Reunimos artistas que dão forma ao nosso tempo </b>— de talentos
-        emergentes a nomes consolidados — com obras originais selecionadas pela
+        <b>Reunimos artistas que dão forma ao nosso tempo, </b>de talentos
+        emergentes a nomes consolidados, com obras originais selecionadas pela
         força técnica, textura e verdade poética.
       </p>
 
@@ -492,7 +492,7 @@ function DesktopFinale() {
           Em um tempo em que os interiores se tornaram frios e replicados em
           série.{" "}
           <span className="raw-ink">
-            Acreditamos na arte original como ponto de virada — onde curadoria,
+            Acreditamos na arte original como ponto de virada. Curadoria,
             arquitetura e sensibilidade se encontram para criar ambientes
             irrepetíveis.
           </span>

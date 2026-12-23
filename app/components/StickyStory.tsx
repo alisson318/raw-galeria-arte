@@ -39,7 +39,7 @@ const storyData: StoryItem[] = [
     description:
       "Somos o hub ideal para colecionadores, arquitetos e designers de interiores. Oferecemos curadoria especializada para conectar a obra perfeita ao seu projeto, levando sofisticação, exclusividade e muita identidade para ambientes residenciais e corporativos.",
     cta: "FALE COM A CURADORIA",
-    href: "#contato",
+    href: "/contato",
     image: "/assets/story-3.jpeg",
   },
 ];
@@ -126,7 +126,7 @@ export default function StickyStory() {
                   delay: 0,
                   inertia: false,
                 }
-              : false,
+              : undefined,
         },
       });
 

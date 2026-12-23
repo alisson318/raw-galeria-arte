@@ -33,6 +33,10 @@
  */
 
 import * as React from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 /* ----------------------------- pure parts ------------------------------- */
 
@@ -996,16 +1000,25 @@ export default function InkHeadline({
       if (s.P !== target) raf = requestAnimationFrame(step)
       else last = 0
     }
-    const onScroll = () => {
+    const kickScroll = () => {
       if (!raf) raf = requestAnimationFrame(step)
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    onScroll()
+    const scrollTrigger = ScrollTrigger.create({
+      trigger: root,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: kickScroll,
+      onEnter: kickScroll,
+      onLeave: kickScroll,
+      onEnterBack: kickScroll,
+      onLeaveBack: kickScroll,
+    })
+    window.addEventListener('resize', kickScroll)
+    kickScroll()
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      scrollTrigger.kill()
+      window.removeEventListener('resize', kickScroll)
     }
   }, [plain, trigger])
 

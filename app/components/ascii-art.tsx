@@ -2,7 +2,7 @@
 
 // AsciiArt — "lol", the Creation of Adam dither from the 21st ASCII editor,
 // baked to its exact rendered output (looping video + poster). Zero dependencies:
-// one <video> that fills its parent. Drop it behind or inside your content:
+// one video element that fills its parent. Drop it behind or inside your content:
 // <div className="relative h-96"><AsciiArt className="absolute inset-0" /></div>
 // Remix the source recipe (styles, animation, palette) in the editor:
 // https://21st.dev/community/ascii/editor?from=deec7b29-e2fc-4377-89aa-f2c9b8d681f4

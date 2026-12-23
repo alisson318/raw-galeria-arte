@@ -1,10 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { useGSAP } from "@gsap/react";
+import { MobileMenu } from "@/components/ui/MobileMenu";
+
+function unlockDocumentScroll() {
+  document.documentElement.style.overflow = "";
+  document.body.style.overflow = "";
+  document.documentElement.style.overscrollBehavior = "";
+}
+
+/** Clears ConcreteHallTransition enter-locks + re-arms Home scroll progress. */
+function dispatchHomeReset() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event("raw:home-reset"));
+  void import("gsap/ScrollTrigger")
+    .then(({ ScrollTrigger }) => {
+      ScrollTrigger.refresh();
+    })
+    .catch(() => {});
+}
 
 gsap.registerPlugin(useGSAP, DrawSVGPlugin);
 
@@ -43,11 +69,15 @@ const UNDERLINE_PATHS: UnderlinePath[] = [
 function NavDrawLink({
   href,
   label,
+  isActive,
   getSvgVariant,
+  onNavigate,
 }: {
   href: string;
   label: string;
+  isActive?: boolean;
   getSvgVariant: () => UnderlinePath;
+  onNavigate?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const pathRef = useRef<SVGPathElement>(null);
   const hoveringRef = useRef(false);
@@ -156,9 +186,13 @@ function NavDrawLink({
   return (
     <Link
       href={href}
-      className="relative inline-block text-lg font-light tracking-[0.08em] text-white/90 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white sm:tracking-[0.14em]"
+      aria-current={isActive ? "page" : undefined}
+      className={`relative inline-block whitespace-nowrap text-base font-light tracking-[0.08em] focus-visible:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white lg:text-lg lg:tracking-[0.14em] ${
+        isActive ? "text-white" : "text-white/90"
+      }`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onClick={onNavigate}
     >
       {label}
       <span
@@ -180,6 +214,8 @@ function NavDrawLink({
               strokeLinecap="round"
             />
           </svg>
+        ) : isActive ? (
+          <span className="block h-px w-full translate-y-[0.35em] bg-white/70" />
         ) : null}
       </span>
     </Link>
@@ -187,16 +223,18 @@ function NavDrawLink({
 }
 
 const NAV_LINKS = [
-  { href: "#inicio", label: "Início" },
+  { href: "/", label: "Início" },
+  { href: "/galeria", label: "A Galeria" },
   { href: "/acervo", label: "Acervo" },
-  { href: "#artistas", label: "Artistas" },
-  { href: "#contato", label: "Contato" },
+  { href: "/eventos", label: "Eventos" },
+  { href: "/contato", label: "Contato" },
 ] as const;
 
 export default function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const variantIndexRef = useRef<number | null>(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
 
   const getSvgVariant = useCallback(() => {
     if (variantIndexRef.current === null) {
@@ -211,23 +249,33 @@ export default function Header() {
     return UNDERLINE_PATHS[variantIndexRef.current];
   }, []);
 
-  useEffect(() => {
-    if (!isMobileMenuOpen) return;
+  const goHome = useCallback(
+    (event?: MouseEvent<HTMLAnchorElement>) => {
+      unlockDocumentScroll();
+      dispatchHomeReset();
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+      if (pathname === "/") {
+        event?.preventDefault();
+        window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+        // Same-route: hall stays mounted — force unlock + reset again after scroll starts.
+        requestAnimationFrame(() => {
+          unlockDocumentScroll();
+          dispatchHomeReset();
+        });
+        return;
+      }
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsMobileMenuOpen(false);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isMobileMenuOpen]);
+      event?.preventDefault();
+      router.push("/");
+      // Route remount: unlock immediately; splash skips on revisit so it won't re-lock.
+      requestAnimationFrame(() => {
+        unlockDocumentScroll();
+        dispatchHomeReset();
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      });
+    },
+    [pathname, router],
+  );
 
   useGSAP(
     () => {
@@ -253,103 +301,39 @@ export default function Header() {
   );
 
   return (
-    <>
-      <header
-        ref={headerRef}
-        className="fixed inset-x-0 top-0 z-50 w-full bg-transparent mix-blend-difference"
-        style={{ opacity: 0, transform: "translate3d(0, -20px, 0)" }}
+    <header
+      ref={headerRef}
+      className="fixed inset-x-0 top-0 z-50 w-full bg-transparent text-white mix-blend-difference"
+      style={{ opacity: 0, transform: "translate3d(0, -20px, 0)" }}
+    >
+      <nav
+        aria-label="Principal"
+        className="flex w-full items-center justify-between gap-x-4 px-4 py-4 sm:px-6 sm:py-5 md:gap-x-6 md:px-8 md:py-6"
       >
-        <nav
-          aria-label="Principal"
-          className="flex w-full items-center justify-between gap-x-6 px-8 py-6"
+        <Link
+          href="/"
+          onClick={goHome}
+          className="shrink-0 text-2xl font-medium tracking-wide text-white transition-opacity duration-300 hover:opacity-50 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white lg:text-3xl"
         >
-          <Link
-            href="#inicio"
-            className="text-3xl font-medium tracking-wide transition-opacity duration-300 hover:opacity-50 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white"
-          >
-            RAW
-          </Link>
+          RAW
+        </Link>
 
-          <ul className="ml-auto hidden items-center justify-end gap-3 sm:gap-7 md:flex md:gap-10">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <NavDrawLink
-                  href={link.href}
-                  label={link.label}
-                  getSvgVariant={getSvgVariant}
-                />
-              </li>
-            ))}
-          </ul>
+        <ul className="ml-auto hidden items-center justify-end md:flex md:gap-5 lg:gap-8 xl:gap-10">
+          {NAV_LINKS.map((link) => (
+            <li key={link.href}>
+              <NavDrawLink
+                href={link.href}
+                label={link.label}
+                isActive={pathname === link.href}
+                getSvgVariant={getSvgVariant}
+                onNavigate={link.href === "/" ? goHome : undefined}
+              />
+            </li>
+          ))}
+        </ul>
 
-          <button
-            type="button"
-            aria-label="Abrir menu"
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-menu"
-            className="ml-auto flex h-11 w-11 items-center justify-center text-white md:hidden"
-            onClick={() => setIsMobileMenuOpen(true)}
-          >
-            <svg
-              aria-hidden
-              viewBox="0 0 24 24"
-              className="h-7 w-7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            >
-              <path d="M4 7h16" />
-              <path d="M4 12h16" />
-              <path d="M4 17h16" />
-            </svg>
-          </button>
-        </nav>
-      </header>
-
-      {isMobileMenuOpen ? (
-        <div
-          id="mobile-menu"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-10 bg-black"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu de navegação"
-        >
-          <button
-            type="button"
-            aria-label="Fechar menu"
-            className="absolute top-6 right-8 flex h-11 w-11 items-center justify-center text-white"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            <svg
-              aria-hidden
-              viewBox="0 0 24 24"
-              className="h-7 w-7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            >
-              <path d="M6 6l12 12" />
-              <path d="M18 6l-12 12" />
-            </svg>
-          </button>
-
-          <ul className="flex flex-col items-center gap-10">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="text-3xl font-light uppercase tracking-[0.2em] text-white"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </>
+        <MobileMenu tone="blend" onHomeNavigate={goHome} className="ml-auto" />
+      </nav>
+    </header>
   );
 }
