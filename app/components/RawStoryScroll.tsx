@@ -17,7 +17,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
  * pin + scrubbed translateX; mobile + reduced-motion fall back to a vertical stack.
  *
  * Clothesline Polaroid sources reused here:
- * - /assets/galeria-1.jpeg … /assets/galeria-6.jpeg (+ galeria-7.jpg spare)
+ * - /assets/galeria-1.webp … /assets/galeria-6.webp (+ galeria-7.webp spare)
  */
 
 const caveat = Caveat({
@@ -33,11 +33,11 @@ type Photo = { src: string; alt: string };
 
 const HERO_PHOTOS: [Photo, Photo] = [
   {
-    src: "/assets/galeria-1.jpeg",
+    src: "/assets/galeria-1.webp",
     alt: "Espaço da RAW Galeria com obras nas paredes",
   },
   {
-    src: "/assets/galeria-2.jpeg",
+    src: "/assets/galeria-2.webp",
     alt: "Detalhe de obras e canto da galeria",
   },
 ];
@@ -48,17 +48,17 @@ const CLUSTER: [
   Photo & { label: string },
 ] = [
   {
-    src: "/assets/galeria-3.jpeg",
+    src: "/assets/galeria-3.webp",
     alt: "Composição de obras na parede da galeria",
     label: "Para arquitetos",
   },
   {
-    src: "/assets/galeria-4.jpeg",
+    src: "/assets/galeria-4.webp",
     alt: "Ambiente da galeria com sofá e obras",
     label: "Design de interiores",
   },
   {
-    src: "/assets/galeria-5.jpeg",
+    src: "/assets/galeria-5.webp",
     alt: "Jamile e ambientação de obras na RAW",
     label: "Ambientação sob medida",
   },
@@ -232,7 +232,7 @@ function VideoPlayer({ className }: { className?: string }) {
             alt="Capa do filme da RAW Galeria de Arte"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
             fill
-            src="/assets/capa-video-ambientacao-v4.png"
+            src="/assets/capa-video-ambientacao-v4.webp"
             sizes="380px"
           />
           <span className="absolute inset-0 flex items-center justify-center bg-black/30 transition-colors group-hover:bg-black/10">

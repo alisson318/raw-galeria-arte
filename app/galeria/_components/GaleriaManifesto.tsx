@@ -175,7 +175,7 @@ export default function GaleriaManifesto({
                 >
                   <div data-figure-media className="absolute inset-0 will-change-transform">
                     <Image
-                      src="/assets/galeria-editorial.jpeg"
+                      src="/assets/galeria-editorial.webp"
                       alt="Relevo dourado de superfície rugosa ao lado de telas texturizadas em azul e vermelho, mesa de mármore e piso de cimento na RAW Galeria de Arte"
                       fill
                       sizes="(min-width: 768px) 36rem, 100vw"

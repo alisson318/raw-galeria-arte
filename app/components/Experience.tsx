@@ -89,7 +89,7 @@ export default function Experience() {
                 alt="Capa do vídeo"
                 className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
                 fill
-                src="/assets/capa-video-ambientacao-v3.png"
+                src="/assets/capa-video-ambientacao-v3.webp"
               />
               <div className="absolute inset-0 flex items-center justify-center bg-black/30 transition-colors group-hover:bg-black/10">
                 <div className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">

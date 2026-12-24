@@ -23,35 +23,35 @@ const artworks: Artwork[] = [
     subtitle: "Artista Zeno Constantino",
     description:
       "As obras de arte de Zeno Constantino revelam uma maestria singular na técnica da espatulada, onde o acrílico ganha volume e um movimento vibrante. O artista plástico busca inspiração na essência das estações, traduzindo as mudanças da natureza em camadas táteis que equilibram cores neutras, frias e quentes.",
-    image: "/assets/essence-zeno.png",
+    image: "/assets/essence-zeno.webp",
   },
   {
     title: "Recorte Vital",
     subtitle: "Artista Ana Laura B Kamien",
     description:
       "A artista Ana Laura B Kamien encanta pela leveza sublime de seus traços, com maestria no mão livre, que transita entre objetos, desenhos de faces e corpos, além de criações abstratas. Ao unir a transparência da aquarela à força acrílica, ela brinca também com texturas que dão profundidade e vida às suas composições. É um trabalho onde a técnica impecável se encontra com a liberdade criativa.",
-    image: "/assets/recorte-vital.png",
+    image: "/assets/recorte-vital.webp",
   },
   {
     title: "Geopato",
     subtitle: "Artista Didó",
     description:
       "O artista plástico Didó desenvolve uma produção marcada pela liberdade expressiva e pela força das cores. Suas obras transitam entre fantasia e a interpretação subjetiva, explorando a desfiguração como linguagem poética. Com traços firmes e identidade visual bem definida, trabalha com técnicas como pastel seco, acrílica e tinta a óleo, construindo composições que convidam o olhar a brincar, sentir e imaginar.",
-    image: "/assets/geopato.png",
+    image: "/assets/geopato.webp",
   },
   {
     title: "Damiana",
     subtitle: "Artista Rafa Tulu",
     description:
       "Rafa Tulu desenvolve uma pintura marcada por cores vibrantes e pela força do olhar humano. À distância, suas obras parecem composições harmoniosas e quase abstratas. Na aproximação, revelam faces carregadas de subjetividade e emoção. O artista convida a um encontro íntimo, onde a obra transforma conforme o olhar. Sua pintura vai além do ver: é sentir e se conectar com o invisível.",
-    image: "/assets/damiana.png",
+    image: "/assets/damiana.webp",
   },
   {
     title: "Série Pannellata",
     subtitle: "Artista Jamile Elias",
     description:
       "A série Pannellata revela uma faceta mais serena e trabalhosa das obras de Jamile Elias. Enquanto a série Giardino é uma explosão de liberdade - onde o pincel abusa dos escorridos e da fluidez, a Pannellata é mais contida. O resultado exala elegância através de sobreposição minuciosa de camadas de cores, construindo uma profundidade que convida ao silêncio, tranquilidade e equilíbrio. O sinônimo perfeito para a obra desta série - sofisticação.",
-    image: "/assets/pannellata.png",
+    image: "/assets/pannellata.webp",
   },
 ];
 

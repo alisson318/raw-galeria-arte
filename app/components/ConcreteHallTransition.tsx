@@ -940,11 +940,6 @@ export default function ConcreteHallTransition({
     const walkthroughOverlay = walkthroughOverlayRef.current;
     if (!root || !track || !stage || !canvas || !walkthroughOverlay) return;
 
-    const probe = document.createElement("canvas");
-    const probeGl = probe.getContext("webgl2") || probe.getContext("webgl");
-    if (!probeGl) return;
-    probeGl.getExtension("WEBGL_lose_context")?.loseContext();
-
     if (!walkthroughRef.current) {
       walkthroughRef.current = new DoorWalkthroughController();
     }
@@ -1011,7 +1006,8 @@ export default function ConcreteHallTransition({
         premultipliedAlpha: true,
         powerPreference: "high-performance",
       });
-    } catch {
+    } catch (err) {
+      console.warn("[ConcreteHall] WebGL init failed:", err);
       return;
     }
 
@@ -1092,7 +1088,7 @@ export default function ConcreteHallTransition({
       );
 
     if (renderer) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.5));
       renderer.setClearColor(new THREE.Color(HALL_BG), 1);
       renderer.autoClear = false;
       renderer.shadowMap.enabled = true;

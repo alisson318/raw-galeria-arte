@@ -309,7 +309,7 @@ export default function GaleriaFundadoraOrbita({
               <div className="raw-oh-world">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/jamile-orbita.png"
+                  src="/assets/jamile-orbita.webp"
                   alt="Jamile Elias, fundadora e curadora da RAW Galeria de Arte"
                   width={500}
                   height={500}

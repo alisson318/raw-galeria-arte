@@ -21,7 +21,7 @@ const PILLARS: Pillar[] = [
     id: "espaco",
     index: "01 · MARINGÁ, PR",
     title: "O ESPAÇO",
-    image: "/assets/story-1.jpeg",
+    image: "/assets/story-1.webp",
     imageAlt: "Espaço físico da RAW Galeria de Arte em Maringá com obras contemporâneas",
     caption:
       "Um refúgio em Maringá feito para desacelerar o olhar. Luz natural, conforto e distância certa para conviver com cada obra sem pressa.",
@@ -30,7 +30,7 @@ const PILLARS: Pillar[] = [
     id: "curadoria",
     index: "02 · OBRAS AUTORAIS",
     title: "CURADORIA",
-    image: "/assets/galeria-1.jpeg",
+    image: "/assets/galeria-1.webp",
     imageAlt: "Curadoria de obras autorais contemporâneas na RAW Galeria de Arte",
     caption:
       "Artistas contemporâneos brasileiros escolhidos pelo rigor e pela presença. Peças únicas, originais e acompanhadas de certificado de autenticidade.",
@@ -39,7 +39,7 @@ const PILLARS: Pillar[] = [
     id: "arquitetura",
     index: "03 · PROJETOS E INTERIORES",
     title: "ARQUITETURA",
-    image: "/assets/galeria-4.jpeg",
+    image: "/assets/galeria-4.webp",
     imageAlt: "Obras contemporâneas integradas à arquitetura e interiores na RAW Galeria",
     caption:
       "Acompanhamento de perto com arquitetos e clientes, da escolha no acervo até o posicionamento final da obra no ambiente.",
@@ -48,7 +48,7 @@ const PILLARS: Pillar[] = [
     id: "encontros",
     index: "04 · EXPOSIÇÕES E EVENTOS",
     title: "ENCONTROS",
-    image: "/assets/aa.jpeg",
+    image: "/assets/aa.webp",
     imageAlt: "Registro de exposição e encontros na RAW Galeria de Arte",
     caption:
       "Vernissages, conversas abertas e trocas reais entre quem cria e quem coleciona, mantendo a arte contemporânea viva na cidade.",

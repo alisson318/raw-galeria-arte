@@ -2462,7 +2462,7 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     margin-top: 8cqw;
     background:
       linear-gradient(180deg, rgba(244, 243, 239, 0.14) 0%, rgba(22, 21, 19, 0.08) 100%),
-      url('/assets/jamile-obra-fundo.jpeg') center / cover no-repeat;
+      url('/assets/jamile-obra-fundo.webp') center / cover no-repeat;
     filter: saturate(0.92) contrast(0.96);
   }
 

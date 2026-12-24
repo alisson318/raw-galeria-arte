@@ -24,7 +24,7 @@ const slides: GallerySlide[] = [
       "Acreditamos que uma obra vai muito além da contemplação; ela é a essência do lugar em que vivemos. Na Raw Galeria de Arte, criamos um refúgio intimista em Maringá para que você sinta como a peça certa dialoga com o espaço ao seu redor, elevando a sua forma de morar e conviver.",
     cta: "SOBRE A GALERIA",
     href: "#inicio",
-    image: "/assets/story-1.jpeg",
+    image: "/assets/story-1.webp",
   },
   {
     title: "Curadoria que transcende fronteiras e impacta.",
@@ -32,7 +32,7 @@ const slides: GallerySlide[] = [
       "Nosso acervo reúne a força de talentos consagrados e novas vozes da arte contemporânea brasileira. Cada peça é rigorosamente selecionada por sua originalidade e técnica, garantindo que você encontre obras que realmente preencham o olhar e despertem emoções.",
     cta: "EXPLORAR OBRAS",
     href: "#acervo",
-    image: "/assets/story-2.jpeg",
+    image: "/assets/story-2.webp",
   },
   {
     title: "A peça única para projetos que exigem personalidade.",
@@ -40,7 +40,7 @@ const slides: GallerySlide[] = [
       "Somos o hub ideal para colecionadores, arquitetos e designers de interiores. Oferecemos curadoria especializada para conectar a obra perfeita ao seu projeto, levando sofisticação, exclusividade e muita identidade para ambientes residenciais e corporativos.",
     cta: "FALE COM A CURADORIA",
     href: "/contato",
-    image: "/assets/story-3.jpeg",
+    image: "/assets/story-3.webp",
   },
 ];
 

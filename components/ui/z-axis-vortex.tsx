@@ -11,14 +11,14 @@ import { useRef } from "react";
 
 /** Easy-to-edit gallery images for the vortex cards */
 export const VORTEX_IMAGES = [
-  { src: "/assets/story-1.jpeg", alt: "Obra contemporânea, story 1" },
-  { src: "/assets/story-2.jpeg", alt: "Obra contemporânea, story 2" },
-  { src: "/assets/story-3.jpeg", alt: "Obra contemporânea, story 3" },
-  { src: "/assets/galeria-1.jpeg", alt: "Acervo RAW, galeria 1" },
-  { src: "/assets/galeria-2.jpeg", alt: "Acervo RAW, galeria 2" },
-  { src: "/assets/galeria-3.jpeg", alt: "Acervo RAW, galeria 3" },
-  { src: "/assets/galeria-4.jpeg", alt: "Acervo RAW, galeria 4" },
-  { src: "/assets/galeria-5.jpeg", alt: "Acervo RAW, galeria 5" },
+  { src: "/assets/story-1.webp", alt: "Obra contemporânea, story 1" },
+  { src: "/assets/story-2.webp", alt: "Obra contemporânea, story 2" },
+  { src: "/assets/story-3.webp", alt: "Obra contemporânea, story 3" },
+  { src: "/assets/galeria-1.webp", alt: "Acervo RAW, galeria 1" },
+  { src: "/assets/galeria-2.webp", alt: "Acervo RAW, galeria 2" },
+  { src: "/assets/galeria-3.webp", alt: "Acervo RAW, galeria 3" },
+  { src: "/assets/galeria-4.webp", alt: "Acervo RAW, galeria 4" },
+  { src: "/assets/galeria-5.webp", alt: "Acervo RAW, galeria 5" },
 ] as const;
 
 interface VortexCardData {

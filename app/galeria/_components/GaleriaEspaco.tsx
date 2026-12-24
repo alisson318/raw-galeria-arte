@@ -40,15 +40,15 @@ export default function GaleriaEspaco() {
       ]}
       images={[
         {
-          src: "/assets/galeria-3.jpeg",
+          src: "/assets/galeria-3.webp",
           alt: "Estar da RAW Galeria com sofá em linho cru, mesa de travertino e telas contemporâneas",
         },
         {
-          src: "/assets/galeria-1.jpeg",
+          src: "/assets/galeria-1.webp",
           alt: "Parede expositiva da RAW Galeria de Arte com pinturas contemporâneas e escultura sobre mesa de mármore",
         },
         {
-          src: "/assets/galeria-editorial.jpeg",
+          src: "/assets/galeria-editorial.webp",
           alt: "Fachada e acervo da RAW Galeria de Arte em Maringá",
         },
       ]}
