@@ -115,45 +115,47 @@ export default function GaleriaPilaresScroll() {
       ref={sectionRef}
       aria-labelledby="galeria-pilares-title"
       data-nav-tone="light"
-      className="relative w-full overflow-hidden border-y border-[#1A1816]/15 bg-[#F4F3EF] text-[#1A1816]"
+      className="relative h-lvh w-full overflow-hidden border-y border-[#1A1816]/15 bg-[#F4F3EF] text-[#1A1816] md:min-h-[38rem]"
     >
       <div
         ref={viewportRef}
-        className="w-full overflow-hidden motion-reduce:overflow-x-auto motion-reduce:snap-x motion-reduce:snap-mandatory"
+        className="h-full w-full overflow-hidden motion-reduce:overflow-x-auto motion-reduce:snap-x motion-reduce:snap-mandatory"
       >
         <div
           ref={trackRef}
-          className="flex h-lvh min-h-[36rem] w-max items-stretch md:min-h-[38rem]"
+          className="flex h-full w-max items-stretch"
         >
           {/* Coluna 0 — Abertura */}
-          <article className="flex w-[86vw] shrink-0 flex-col justify-between border-r border-[#1A1816]/15 bg-[#1A1816]/[0.025] px-6 pt-20 pb-8 sm:w-[68vw] md:w-[38vw] md:px-10 md:pt-28 md:pb-12 lg:w-[34vw] xl:w-[32vw]">
-            <div>
-              <span
-                aria-hidden="true"
-                className="mb-5 block h-[2px] w-10 bg-[#9E5A3C]"
-              />
-              <p className="font-tight text-[11px] uppercase tracking-[0.18em] text-[#1A1816]/55">
-                RAW · Pilares da Galeria
-              </p>
-            </div>
+          <article className="h-full w-[86vw] shrink-0 border-r border-[#1A1816]/15 bg-[#1A1816]/[0.025] sm:w-[68vw] md:w-[38vw] lg:w-[34vw] xl:w-[32vw]">
+            <div className="flex h-svh flex-col justify-between px-6 pt-20 pb-4 md:h-full md:px-10 md:pt-28 md:pb-12">
+              <div className="shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="mb-5 block h-[2px] w-10 bg-[#9E5A3C]"
+                />
+                <p className="font-tight text-[11px] uppercase tracking-[0.18em] text-[#1A1816]/55">
+                  RAW · Pilares da Galeria
+                </p>
+              </div>
 
-            <div className="my-6 md:my-0">
-              <h2
-                id="galeria-pilares-title"
-                className="font-instrument-serif text-[clamp(2.5rem,4.5vw,4.35rem)] font-normal leading-[0.98] tracking-[-0.03em] text-[#1A1816] text-balance"
-              >
-                A RAW por dentro.
-              </h2>
-              <p className="mt-5 max-w-[34ch] font-tight text-[15px] leading-[1.6] tracking-[-0.01em] text-[#1A1816]/75 text-pretty md:mt-6 md:text-[16px]">
-                Um espaço vivo em Maringá que aproxima artistas contemporâneos
-                brasileiros, colecionadores e projetos de arquitetura. Percorra
-                os pilares que sustentam cada escolha da galeria.
-              </p>
-            </div>
+              <div className="my-4 md:my-0">
+                <h2
+                  id="galeria-pilares-title"
+                  className="font-instrument-serif text-[clamp(2.5rem,4.5vw,4.35rem)] font-normal leading-[0.98] tracking-[-0.03em] text-[#1A1816] text-balance"
+                >
+                  A RAW por dentro.
+                </h2>
+                <p className="mt-5 max-w-[34ch] font-tight text-[15px] leading-[1.6] tracking-[-0.01em] text-[#1A1816]/75 text-pretty md:mt-6 md:text-[16px]">
+                  Um espaço vivo em Maringá que aproxima artistas contemporâneos
+                  brasileiros, colecionadores e projetos de arquitetura. Percorra
+                  os pilares que sustentam cada escolha da galeria.
+                </p>
+              </div>
 
-            <div className="flex items-center justify-between border-t border-[#1A1816]/15 pt-4 font-tight text-[11px] uppercase tracking-[0.18em] text-[#1A1816]/50">
-              <span>Role para percorrer</span>
-              <span aria-hidden="true">01 — 04 →</span>
+              <div className="flex shrink-0 items-center justify-between border-t border-[#1A1816]/15 pt-4 font-tight text-[11px] uppercase tracking-[0.18em] text-[#1A1816]/50">
+                <span>Role para percorrer</span>
+                <span aria-hidden="true">01 — 04 →</span>
+              </div>
             </div>
           </article>
 
@@ -161,34 +163,36 @@ export default function GaleriaPilaresScroll() {
           {PILLARS.map((pillar) => (
             <article
               key={pillar.id}
-              className="group flex w-[86vw] shrink-0 flex-col justify-between border-r border-[#1A1816]/15 bg-[#F4F3EF] px-6 pt-20 pb-8 last:border-r-0 sm:w-[68vw] md:w-[44vw] md:px-10 md:pt-28 md:pb-12 lg:w-[38vw] xl:w-[35vw]"
+              className="group h-full w-[86vw] shrink-0 border-r border-[#1A1816]/15 bg-[#F4F3EF] last:border-r-0 sm:w-[68vw] md:w-[44vw] lg:w-[38vw] xl:w-[35vw]"
             >
-              <div>
-                <span
-                  aria-hidden="true"
-                  className="mb-4 block h-[2px] w-8 bg-[#9E5A3C]/80 transition-all duration-500 group-hover:w-12 group-hover:bg-[#9E5A3C]"
-                />
-                <p className="font-tight text-[11px] uppercase tracking-[0.18em] text-[#1A1816]/55 tabular-nums">
-                  {pillar.index}
+              <div className="flex h-svh flex-col justify-between px-6 pt-20 pb-4 md:h-full md:px-10 md:pt-28 md:pb-12">
+                <div className="shrink-0">
+                  <span
+                    aria-hidden="true"
+                    className="mb-4 block h-[2px] w-8 bg-[#9E5A3C]/80 transition-all duration-500 group-hover:w-12 group-hover:bg-[#9E5A3C]"
+                  />
+                  <p className="font-tight text-[11px] uppercase tracking-[0.18em] text-[#1A1816]/55 tabular-nums">
+                    {pillar.index}
+                  </p>
+                  <h3 className="mt-2 font-instrument-serif text-[clamp(1.85rem,2.6vw,2.5rem)] font-normal leading-[1.06] tracking-[-0.02em] text-[#1A1816]">
+                    {pillar.title}
+                  </h3>
+                </div>
+
+                <figure className="relative my-4 min-h-0 w-full flex-1 overflow-hidden bg-[#EDE7DE] md:my-7 md:min-h-[240px]">
+                  <Image
+                    src={pillar.image}
+                    alt={pillar.imageAlt}
+                    fill
+                    sizes="(min-width: 1280px) 35vw, (min-width: 768px) 44vw, 86vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                </figure>
+
+                <p className="shrink-0 border-t border-[#1A1816]/15 pt-4 font-tight text-[14px] leading-[1.58] tracking-[-0.01em] text-[#1A1816]/75 text-pretty md:text-[15px]">
+                  {pillar.caption}
                 </p>
-                <h3 className="mt-2 font-instrument-serif text-[clamp(1.85rem,2.6vw,2.5rem)] font-normal leading-[1.06] tracking-[-0.02em] text-[#1A1816]">
-                  {pillar.title}
-                </h3>
               </div>
-
-              <figure className="relative my-5 min-h-[180px] w-full flex-1 overflow-hidden bg-[#EDE7DE] md:my-7 md:min-h-[240px]">
-                <Image
-                  src={pillar.image}
-                  alt={pillar.imageAlt}
-                  fill
-                  sizes="(min-width: 1280px) 35vw, (min-width: 768px) 44vw, 86vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
-              </figure>
-
-              <p className="border-t border-[#1A1816]/15 pt-4 font-tight text-[14px] leading-[1.58] tracking-[-0.01em] text-[#1A1816]/75 text-pretty md:text-[15px]">
-                {pillar.caption}
-              </p>
             </article>
           ))}
         </div>
