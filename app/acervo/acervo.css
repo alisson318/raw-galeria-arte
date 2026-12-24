@@ -1518,6 +1518,28 @@
   }
 }
 
+@media (max-width: 767px) {
+  .zestwell-root .arrows {
+    display: none;
+  }
+
+  .zestwell-root .caption {
+    left: 16px;
+    bottom: 84px;
+  }
+
+  .zestwell-root .headline {
+    font-size: min(16.5vw, 13vh);
+  }
+
+  .zestwell-root .enter {
+    left: 50%;
+    right: auto;
+    bottom: 32px;
+    transform: translateX(-50%);
+  }
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
   .zestwell-root .hint {
     display: none;

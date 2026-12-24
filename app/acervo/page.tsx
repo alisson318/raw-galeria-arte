@@ -291,6 +291,9 @@ function composePulsoTexture(
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = anisotropy;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
   return texture;
 }
@@ -339,8 +342,13 @@ function mountGallery(options: {
     return texture;
   };
 
+  const getTargetPixelRatio = () => {
+    const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
+    return Math.min(window.devicePixelRatio || 1, isMobileViewport ? 2.5 : 2);
+  };
+
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(getTargetPixelRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.setClearColor(0xede7de, 1);
@@ -608,12 +616,16 @@ function mountGallery(options: {
     const mono = fontFamily("--font-dm-mono", "DM Mono");
     const anisotropy = renderer.capabilities.getMaxAnisotropy();
     ARTWORKS.forEach((artwork, index) => {
+      const logicalW = 640;
+      const logicalH = 260;
+      const scale = 2;
       const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 260;
+      canvas.width = logicalW * scale;
+      canvas.height = logicalH * scale;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.clearRect(0, 0, 640, 260);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
       ctx.fillStyle = "#1A1816";
       ctx.textBaseline = "alphabetic";
       ctx.font = `500 56px ${serif}, Newsreader, Georgia, serif`;
@@ -630,6 +642,9 @@ function mountGallery(options: {
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = anisotropy;
+      texture.generateMipmaps = true;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
       texture.needsUpdate = true;
       const material = labelMats[index];
       const previous = material.map;
@@ -661,6 +676,9 @@ function mountGallery(options: {
           });
           texture.colorSpace = THREE.SRGBColorSpace;
           texture.anisotropy = anisotropy;
+          texture.generateMipmaps = true;
+          texture.minFilter = THREE.LinearMipmapLinearFilter;
+          texture.magFilter = THREE.LinearFilter;
           texture.needsUpdate = true;
           trackT(texture);
           return trackM(new THREE.MeshBasicMaterial({ map: texture }));
@@ -723,7 +741,7 @@ function mountGallery(options: {
     camera.fov = width >= height ? 56 : 70;
     camera.aspect = width / Math.max(1, height);
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(getTargetPixelRatio());
     renderer.setSize(width, height, true);
   };
 
