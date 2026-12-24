@@ -114,14 +114,15 @@ const PBT_CSS = `
 .pbt-root { position: relative; width: 100%; background: var(--pbt-paper, #000000); }
 .pbt-track { position: relative; width: 100%; }
 .pbt-underlay {
-  position: sticky; top: 0; z-index: 1; width: 100%; min-height: 100vh; min-height: 100dvh;
+  position: sticky; top: 0; z-index: 1; width: 100%; min-height: 100vh; min-height: 100lvh;
+  overflow: hidden;
 }
 .pbt-cover-track {
   position: absolute; inset: 0 0 auto 0; z-index: 10; width: 100%;
   pointer-events: none;
 }
 .pbt-stage {
-  position: sticky; top: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
+  position: sticky; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden;
   background: var(--pbt-paper, #000000); pointer-events: none;
 }
 .pbt-canvas {
@@ -425,7 +426,7 @@ export default function PaperBurnTransition({
     };
   }, [scrollLength, holdLength, overlayTone, underlayTone, paperColor, interactiveOverlay]);
 
-  const initialTrackDvh = (scrollLength + Math.max(0, holdLength)) * 100;
+  const initialTrackLvh = (scrollLength + Math.max(0, holdLength)) * 100;
 
   return (
     <div
@@ -438,7 +439,7 @@ export default function PaperBurnTransition({
       <div
         ref={trackRef}
         className="pbt-track"
-        style={{ height: `${initialTrackDvh}dvh` }}
+        style={{ height: `${initialTrackLvh}lvh` }}
       >
         <div ref={underlayRef} className="pbt-underlay">
           {children}
@@ -446,7 +447,7 @@ export default function PaperBurnTransition({
         <div
           ref={coverTrackRef}
           className="pbt-cover-track"
-          style={{ height: `${initialTrackDvh}dvh` }}
+          style={{ height: `${initialTrackLvh}lvh` }}
         >
           <div ref={stageRef} className="pbt-stage">
             <canvas ref={canvasRef} className="pbt-canvas" aria-hidden="true" />

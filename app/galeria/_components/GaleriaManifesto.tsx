@@ -140,10 +140,10 @@ export default function GaleriaManifesto({
       aria-labelledby={showThesis ? "galeria-tese-title" : undefined}
       aria-label={showThesis ? undefined : "Sobre a RAW Galeria"}
       data-nav-tone="light"
-      className={`relative w-full bg-[#F4F3EF] text-[#161513]${part === "thesis" ? " h-full" : ""}`}
+      className={`relative w-full overflow-hidden bg-[#F4F3EF] text-[#161513]${part === "thesis" ? " h-full" : ""}`}
     >
       {showThesis ? (
-        <div className="flex h-full min-h-svh items-center justify-center px-6 pt-16 text-center md:pt-20">
+        <div className="flex h-full min-h-lvh items-center justify-center px-6 pt-16 text-center md:pt-20">
           <h2
             id="galeria-tese-title"
             data-thesis
@@ -165,7 +165,7 @@ export default function GaleriaManifesto({
       ) : null}
 
       {showEditorial ? (
-        <div className="flex flex-col items-center justify-center pb-8 pt-24 md:min-h-[100svh] md:py-24">
+        <div className="flex flex-col items-center justify-center pb-8 pt-24 md:min-h-lvh md:py-24">
           <div className="g-wrap w-full">
             <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-y-8 md:grid-cols-2 md:gap-x-14 md:gap-y-14 lg:gap-x-20">
               <figure className="w-full">

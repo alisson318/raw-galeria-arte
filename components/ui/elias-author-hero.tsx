@@ -740,7 +740,7 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
   return (
     <m.div
       aria-hidden
-      className='ea-splash bg-ea-ink fixed top-0 left-0 z-50 flex h-svh w-full flex-col'
+      className='ea-splash bg-ea-ink fixed top-0 left-0 z-50 flex h-lvh w-full flex-col'
       style={{ maskImage, WebkitMaskImage: maskImage }}
       onPointerDown={open}
     >
@@ -1921,7 +1921,8 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   --ea-nav-h: 84px;
   --ea-w: min(100cqw - 2 * var(--ea-gutter), 1440px);
   container-type: inline-size;
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100lvh;
   overflow: clip;
 }
 

@@ -36,7 +36,7 @@ export default function GaleriaTunelCitacao() {
       twist={7}
       blur={0.2}
       artworks={TUNNEL_ARTWORKS}
-      className="h-svh min-h-[34rem] w-full"
+      className="h-lvh min-h-[34rem] w-full overflow-hidden bg-[#F4F3EF]"
     >
       {/* Soft center veil — garante leitura limpa sobre o túnel branco */}
       <div

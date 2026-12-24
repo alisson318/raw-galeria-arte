@@ -9,7 +9,7 @@ export const DynamicGaleriaTunelCitacao = dynamic(
     loading: () => (
       <div
         aria-hidden="true"
-        className="h-svh min-h-[34rem] w-full bg-[#F4F3EF]"
+        className="h-lvh min-h-[34rem] w-full bg-[#F4F3EF]"
       />
     ),
   },

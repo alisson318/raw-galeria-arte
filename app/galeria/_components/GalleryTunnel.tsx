@@ -584,7 +584,7 @@ export default function GalleryTunnel(props: Partial<GalleryTunnelProps>) {
     >
       <canvas
         ref={canvasRef}
-        style={{ display: "block", width: "100%", height: "100%" }}
+        style={{ position: "absolute", inset: 0, display: "block", width: "100%", height: "100%" }}
       />
       {label && (
         <div

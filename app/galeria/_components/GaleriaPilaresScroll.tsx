@@ -115,7 +115,7 @@ export default function GaleriaPilaresScroll() {
       ref={sectionRef}
       aria-labelledby="galeria-pilares-title"
       data-nav-tone="light"
-      className="relative w-full overflow-x-clip border-y border-[#1A1816]/15 bg-[#F4F3EF] text-[#1A1816]"
+      className="relative w-full overflow-hidden border-y border-[#1A1816]/15 bg-[#F4F3EF] text-[#1A1816]"
     >
       <div
         ref={viewportRef}
@@ -123,7 +123,7 @@ export default function GaleriaPilaresScroll() {
       >
         <div
           ref={trackRef}
-          className="flex h-svh min-h-[36rem] w-max items-stretch md:min-h-[38rem]"
+          className="flex h-lvh min-h-[36rem] w-max items-stretch md:min-h-[38rem]"
         >
           {/* Coluna 0 — Abertura */}
           <article className="flex w-[86vw] shrink-0 flex-col justify-between border-r border-[#1A1816]/15 bg-[#1A1816]/[0.025] px-6 pt-20 pb-8 sm:w-[68vw] md:w-[38vw] md:px-10 md:pt-28 md:pb-12 lg:w-[34vw] xl:w-[32vw]">

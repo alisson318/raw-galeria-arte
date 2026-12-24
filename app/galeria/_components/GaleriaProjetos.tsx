@@ -287,7 +287,7 @@ export default function GaleriaProjetos() {
     <section
       ref={rootRef}
       aria-labelledby="galeria-projetos-title"
-      className="relative flex min-h-svh w-full items-center bg-[#F4F3EF] pt-24 pb-12 text-[#161513] lg:pt-24 lg:pb-10"
+      className="relative flex min-h-lvh w-full items-center overflow-hidden bg-[#F4F3EF] pt-24 pb-12 text-[#161513] lg:pt-24 lg:pb-10"
     >
       <div className="g-wrap w-full">
         <div
