@@ -1088,7 +1088,7 @@ export default function ConcreteHallTransition({
       );
 
     if (renderer) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 2.5 : 1.5));
       renderer.setClearColor(new THREE.Color(HALL_BG), 1);
       renderer.autoClear = false;
       renderer.shadowMap.enabled = true;
@@ -1118,7 +1118,7 @@ export default function ConcreteHallTransition({
       rightWarmLight.position.set(6.4, HALL.roofY - 1.2, HALL.zDoor + 2.4);
       scene.add(rightWarmLight);
 
-      const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      const aniso = renderer.capabilities.getMaxAnisotropy();
       const canvasTex = (cv: HTMLCanvasElement, repeat = true) => {
         const t: THREE.CanvasTexture = keep(new THREE.CanvasTexture(cv));
         t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
@@ -1129,7 +1129,7 @@ export default function ConcreteHallTransition({
         return t;
       };
 
-      const floorTex = canvasTex(galleryFloorCanvas(isMobile ? 512 : 1024));
+      const floorTex = canvasTex(galleryFloorCanvas(1024));
       const letterTex = canvasTex(galleryWallLetteringCanvas(), false);
       letterTex.premultiplyAlpha = false;
       letterTex.needsUpdate = true;
@@ -1171,8 +1171,8 @@ export default function ConcreteHallTransition({
       const reflectorGeo = keep(new THREE.PlaneGeometry(HALL.halfW * 2, len));
       const reflector = new Reflector(reflectorGeo, {
         clipBias: 0.003,
-        textureWidth: isMobile ? 512 : 1024,
-        textureHeight: isMobile ? 512 : 1024,
+        textureWidth: 1024,
+        textureHeight: 1024,
         color: 0xa69888,
       });
       reflector.rotation.x = -Math.PI / 2;
@@ -1393,6 +1393,7 @@ export default function ConcreteHallTransition({
         spacing: PORTAL.spacing,
         envMap: doorEnvMap,
         hallHalfW: HALL.halfW,
+        maxAnisotropy: aniso,
       });
       scene.add(portals.container);
       disposables.push({ dispose: portals.dispose });

@@ -341,24 +341,32 @@ function createFloorReflectionTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createDoorSignTexture(indexLabel: string, title: string): THREE.CanvasTexture {
+function createDoorSignTexture(
+  indexLabel: string,
+  title: string,
+  maxAnisotropy = 16
+): THREE.CanvasTexture {
+  const logicalW = 1024;
+  const logicalH = 320;
+  const scale = 2;
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 320;
+  canvas.width = logicalW * scale;
+  canvas.height = logicalH * scale;
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(scale, scale);
 
   ctx.fillStyle = '#6B665F';
   ctx.font = '400 44px "Inter", "Helvetica Neue", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(indexLabel, canvas.width / 2, 74);
+  ctx.fillText(indexLabel, logicalW / 2, 74);
 
   ctx.strokeStyle = 'rgba(176, 134, 84, 0.68)';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(canvas.width / 2 - 34, 118);
-  ctx.lineTo(canvas.width / 2 + 34, 118);
+  ctx.moveTo(logicalW / 2 - 34, 118);
+  ctx.lineTo(logicalW / 2 + 34, 118);
   ctx.stroke();
 
   ctx.fillStyle = '#181715';
@@ -366,11 +374,14 @@ function createDoorSignTexture(indexLabel: string, title: string): THREE.CanvasT
   ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
   ctx.shadowBlur = 8;
   ctx.shadowOffsetY = 2;
-  ctx.fillText(title, canvas.width / 2, 208);
+  ctx.fillText(title, logicalW / 2, 208);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = maxAnisotropy;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
   return texture;
 }
@@ -385,6 +396,8 @@ export function createGalleryPortalDoors(options: {
   envMap?: THREE.Texture | null;
   /** Hall half-width for tabica negativa segments flanking the door span. */
   hallHalfW?: number;
+  /** Maximum supported texture anisotropy from renderer capabilities. */
+  maxAnisotropy?: number;
 }): {
   container: THREE.Group;
   doors: PortalDoorInstance[];
@@ -399,6 +412,7 @@ export function createGalleryPortalDoors(options: {
     spacing = 3.05,
     envMap = null,
     hallHalfW = 11,
+    maxAnisotropy = 16,
   } = options;
 
   const container = new THREE.Group();
@@ -796,7 +810,7 @@ export function createGalleryPortalDoors(options: {
     pivot.add(keyhole);
 
     // 7. Crisp Architectural Overhead Signage ("01 / A GALERIA", etc.)
-    const signTex = createDoorSignTexture(config.indexLabel, config.title);
+    const signTex = createDoorSignTexture(config.indexLabel, config.title, maxAnisotropy);
     const signWidth = doorWidth * 1.18;
     const signPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(signWidth, signWidth * (320 / 1024)),
