@@ -165,9 +165,9 @@ export default function GaleriaManifesto({
       ) : null}
 
       {showEditorial ? (
-        <div className="flex min-h-[100svh] flex-col items-center justify-center py-24">
+        <div className="flex flex-col items-center justify-center pb-8 pt-24 md:min-h-[100svh] md:py-24">
           <div className="g-wrap w-full">
-            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-y-14 md:grid-cols-2 md:gap-x-14 lg:gap-x-20">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-y-8 md:grid-cols-2 md:gap-x-14 md:gap-y-14 lg:gap-x-20">
               <figure className="w-full">
                 <div
                   data-figure-frame
@@ -192,7 +192,7 @@ export default function GaleriaManifesto({
               <div data-reveal-group className="flex flex-col justify-center">
                 <h3
                   data-reveal
-                  className="font-instrument-serif text-[clamp(2.5rem,3.8vw,3.75rem)] font-normal leading-[1.06] tracking-[-0.02em] text-balance"
+                  className="text-center font-instrument-serif text-[clamp(2.5rem,3.8vw,3.75rem)] font-normal leading-[1.06] tracking-[-0.02em] text-balance md:text-left"
                 >
                   A primeira galeria de arte
                   <br className="hidden lg:block" />{" "}

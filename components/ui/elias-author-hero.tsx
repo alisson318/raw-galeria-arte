@@ -1808,7 +1808,7 @@ const HeroSection = () => {
                   alt={IMAGES.portrait.alt}
                   width={IMAGES.portrait.width}
                   height={IMAGES.portrait.height}
-                  fetchPriority='high'
+                  loading='lazy'
                   decoding='async'
                   className='ea-portrait origin-bottom'
                   style={{ x: portraitX }}
@@ -1826,6 +1826,7 @@ const HeroSection = () => {
                     alt=''
                     width={IMAGES.portrait.width}
                     height={IMAGES.portrait.height}
+                    loading='lazy'
                     decoding='async'
                     className='ea-portrait ea-ink-portrait'
                     style={{ x: portraitX }}
@@ -2440,6 +2441,75 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 
   .ea-figure::after {
     height: 48cqw;
+  }
+}
+
+@media (max-width: 767px) {
+  .ea-stage {
+    padding-block: 8px 32px;
+  }
+
+  .ea-canvas {
+    row-gap: 20px;
+  }
+
+  .ea-figure {
+    margin-bottom: -16px;
+  }
+
+  .ea-figure::after {
+    height: 100cqw;
+    margin-top: 8cqw;
+    background:
+      linear-gradient(180deg, rgba(244, 243, 239, 0.14) 0%, rgba(22, 21, 19, 0.08) 100%),
+      url('/assets/jamile-obra-fundo.jpeg') center / cover no-repeat;
+    filter: saturate(0.92) contrast(0.96);
+  }
+
+  .ea-name {
+    margin-top: -4px;
+  }
+
+  .ea-name-first {
+    font-size: 25cqw;
+    padding-left: 0;
+  }
+
+  .ea-name-last {
+    font-size: 21.5cqw;
+    margin-right: 0;
+  }
+
+  .ea-portrait {
+    left: -16cqw;
+    height: 120cqw;
+    bottom: 0;
+    filter: drop-shadow(0 10px 18px rgba(22, 21, 19, 0.22));
+  }
+
+  .ea-intro-headline {
+    text-align: center;
+    font-size: 28px;
+    line-height: 1.12;
+    margin-bottom: 14px;
+  }
+
+  .ea-intro-rule {
+    display: none;
+  }
+
+  .ea-intro-description {
+    margin-inline: auto;
+    width: 100%;
+    max-width: none;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.48;
+  }
+
+  .ea-pad,
+  .ea-socials {
+    display: none;
   }
 }
 

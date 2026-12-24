@@ -52,40 +52,12 @@ export const LiquidCursor = () => {
     resizeObserver.observe(container);
     resize();
 
-    const intersectionObserver = new IntersectionObserver(
-      ([entry]) => {
-        visibleRef.current = entry.isIntersecting;
-        if (!entry.isIntersecting) {
-          // Clear trails as soon as the Hero leaves view
-          pointsRef.current = [];
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          mouseRef.current.moved = false;
-        }
-      },
-      { threshold: 0 }
-    );
-    intersectionObserver.observe(container);
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!visibleRef.current) return;
-
-      const rect = container.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      // Only spawn liquid while the pointer is inside the Hero bounds
-      if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
-        mouseRef.current.moved = false;
-        mouseRef.current.lastX = x;
-        mouseRef.current.lastY = y;
-        return;
+    const stopLoop = () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
       }
-
-      mouseRef.current.x = x;
-      mouseRef.current.y = y;
-      mouseRef.current.moved = true;
     };
-    window.addEventListener("mousemove", handleMouseMove);
 
     const addPoint = (x: number, y: number) => {
       const angle = Math.random() * Math.PI * 2;
@@ -105,12 +77,16 @@ export const LiquidCursor = () => {
     };
 
     const animate = () => {
+      rafRef.current = null;
+
       if (!visibleRef.current) {
-        rafRef.current = requestAnimationFrame(animate);
+        pointsRef.current = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        mouseRef.current.moved = false;
         return;
       }
 
-      // Clear with a slight fade for trails, or full clear
+      // Clear full frame before drawing active particles
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Add new points if mouse moved
@@ -168,16 +144,61 @@ export const LiquidCursor = () => {
         ctx.globalAlpha = 1;
       }
 
+      if (pointsRef.current.length > 0 || mouseRef.current.moved) {
+        rafRef.current = requestAnimationFrame(animate);
+      } else {
+        // Ensure canvas is completely clear before pausing the loop
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    };
+
+    const startLoop = () => {
+      if (rafRef.current !== null || !visibleRef.current) return;
       rafRef.current = requestAnimationFrame(animate);
     };
 
-    animate();
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+        if (!entry.isIntersecting) {
+          // Stop loop and clear trails as soon as the Hero leaves view
+          stopLoop();
+          pointsRef.current = [];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          mouseRef.current.moved = false;
+        }
+      },
+      { threshold: 0 }
+    );
+    intersectionObserver.observe(container);
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!visibleRef.current) return;
+
+      const rect = container.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // Only spawn liquid while the pointer is inside the Hero bounds
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+        mouseRef.current.moved = false;
+        mouseRef.current.lastX = x;
+        mouseRef.current.lastY = y;
+        return;
+      }
+
+      mouseRef.current.x = x;
+      mouseRef.current.y = y;
+      mouseRef.current.moved = true;
+      startLoop();
+    };
+    window.addEventListener("mousemove", handleMouseMove);
 
     return () => {
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      stopLoop();
     };
   }, []);
 

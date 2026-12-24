@@ -56,7 +56,7 @@ export default function Artista() {
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[650px] xl:max-w-[850px] flex justify-center items-end z-10 pointer-events-none">
         <div className="absolute bottom-[10%] w-[450px] h-[450px] xl:w-[580px] xl:h-[580px] bg-[#facc15] rounded-full z-10" />
         <Image
-          src="/assets/jamile-retrato.png"
+          src="/assets/jamile-retrato.webp"
           alt="Jamile Elias"
           width={500}
           height={700}

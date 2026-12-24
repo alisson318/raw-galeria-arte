@@ -131,7 +131,7 @@ export default function GalleryTunnel(props: Partial<GalleryTunnelProps>) {
       alpha: false,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
     const lineMaterial = new THREE.MeshBasicMaterial({
       color: new THREE.Color(lineColor),
@@ -190,33 +190,47 @@ export default function GalleryTunnel(props: Partial<GalleryTunnelProps>) {
       8,
     );
 
-    const imageMats = urls.map((url) => {
-      const mat = new THREE.MeshBasicMaterial({
-        transparent: true,
-        opacity: 0,
-        side: THREE.DoubleSide,
+    const imageMats = urls.map(
+      () =>
+        new THREE.MeshBasicMaterial({
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+        }),
+    );
+
+    let texturesLoaded = false;
+    let inView = false;
+    let startLoopRef: () => void = () => {};
+
+    const loadTextures = () => {
+      if (texturesLoaded || !alive) return;
+      texturesLoaded = true;
+      urls.forEach((url, index) => {
+        const mat = imageMats[index];
+        if (!mat) return;
+        loader.load(
+          url,
+          (tex) => {
+            if (!alive) {
+              tex.dispose();
+              return;
+            }
+            tex.minFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            mat.map = tex;
+            mat.needsUpdate = true;
+            fading.push(mat);
+            if (inView) startLoopRef();
+          },
+          undefined,
+          () => {
+            // A dead URL should cost a blank slab, not a broken tunnel.
+          },
+        );
       });
-      loader.load(
-        url,
-        (tex) => {
-          if (!alive) {
-            tex.dispose();
-            return;
-          }
-          tex.minFilter = THREE.LinearFilter;
-          tex.generateMipmaps = false;
-          tex.colorSpace = THREE.SRGBColorSpace;
-          mat.map = tex;
-          mat.needsUpdate = true;
-          fading.push(mat);
-        },
-        undefined,
-        () => {
-          // A dead URL should cost a blank slab, not a broken tunnel.
-        },
-      );
-      return mat;
-    });
+    };
 
     const placeholderMat = new THREE.MeshBasicMaterial({
       transparent: true,
@@ -389,14 +403,17 @@ export default function GalleryTunnel(props: Partial<GalleryTunnelProps>) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
-      if (reduceMotion) renderStatic();
+      renderStatic();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(frame);
     resize();
 
     const animate = (now: number) => {
-      if (!alive) return;
+      if (!alive || !inView) {
+        raf = 0;
+        return;
+      }
       const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
       last = now;
 
@@ -433,27 +450,57 @@ export default function GalleryTunnel(props: Partial<GalleryTunnelProps>) {
 
       renderer.render(scene, camera);
 
-      if (!reduceMotion || fading.length > 0) {
+      if (inView && (!reduceMotion || fading.length > 0)) {
         raf = requestAnimationFrame(animate);
       } else {
         raf = 0;
       }
     };
-    raf = requestAnimationFrame(animate);
+
+    const startLoop = () => {
+      if (!alive || !inView || raf) return;
+      if (reduceMotion && fading.length === 0) {
+        renderStatic();
+        return;
+      }
+      last = 0;
+      raf = requestAnimationFrame(animate);
+    };
+    startLoopRef = startLoop;
+
+    const stopLoop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        inView = visible;
+        if (visible) {
+          loadTextures();
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    io.observe(frame);
 
     const onReducedChange = (e: MediaQueryListEvent) => {
       reduceMotion = e.matches;
       if (reduceMotion) {
-        if (raf) cancelAnimationFrame(raf);
-        raf = 0;
+        stopLoop();
         for (let i = fading.length - 1; i >= 0; i--) {
           fading[i].opacity = 1;
           fading.splice(i, 1);
         }
         renderStatic();
-      } else if (!raf && alive) {
-        last = 0;
-        raf = requestAnimationFrame(animate);
+      } else if (inView && !raf && alive) {
+        startLoop();
       }
     };
     reducedMq.addEventListener("change", onReducedChange);
@@ -498,7 +545,8 @@ export default function GalleryTunnel(props: Partial<GalleryTunnelProps>) {
 
     return () => {
       alive = false;
-      cancelAnimationFrame(raf);
+      stopLoop();
+      io.disconnect();
       ro.disconnect();
       reducedMq.removeEventListener("change", onReducedChange);
       frame.removeEventListener("pointermove", onMove);

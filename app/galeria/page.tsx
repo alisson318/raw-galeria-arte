@@ -1,13 +1,15 @@
 import Header from "../components/Header";
 import Hero from "../components/Hero";
-import JamileRagdollFooter from "../components/JamileRagdollFooter";
 import PaperBurnTransition from "../components/PaperBurnTransition";
+import {
+  DynamicGaleriaHero,
+  DynamicJamileRagdollFooter,
+} from "./_components/GaleriaDynamicSections";
+import GaleriaEspaco from "./_components/GaleriaEspaco";
 import GaleriaFundadoraHero from "./_components/GaleriaFundadoraHero";
-import GaleriaHero from "./_components/GaleriaHero";
 import GaleriaManifesto from "./_components/GaleriaManifesto";
 import GaleriaPilaresScroll from "./_components/GaleriaPilaresScroll";
 import GaleriaProjetos from "./_components/GaleriaProjetos";
-import GaleriaTunelCitacao from "./_components/GaleriaTunelCitacao";
 
 export default function GaleriaPage() {
   return (
@@ -19,12 +21,20 @@ export default function GaleriaPage() {
         </PaperBurnTransition>
         <GaleriaPilaresScroll />
         <GaleriaManifesto part="editorial" />
-        <GaleriaTunelCitacao />
-        <GaleriaFundadoraHero />
-        <GaleriaHero />
-        <GaleriaProjetos />
+        <DynamicGaleriaHero />
+        <PaperBurnTransition
+          overlay={<GaleriaFundadoraHero />}
+          paperColor="#F4F3EF"
+          overlayTone="light"
+          underlayTone="light"
+          holdLength={1.5}
+          interactiveOverlay
+        >
+          <GaleriaProjetos />
+        </PaperBurnTransition>
+        <GaleriaEspaco />
         <div data-nav-tone="dark">
-          <JamileRagdollFooter />
+          <DynamicJamileRagdollFooter />
         </div>
       </main>
     </>

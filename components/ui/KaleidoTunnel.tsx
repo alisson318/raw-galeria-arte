@@ -313,11 +313,42 @@ export function KaleidoTunnel({
     g.uniform1i(u.u_artCount, artCount);
 
     let disposed = false;
-    if (artCount > 0) {
+    let texturesStarted = false;
+    let mipmapDirty = false;
+    let mipmapTimer: ReturnType<typeof setTimeout> | null = null;
+    let wakeRef: () => void = () => {};
+
+    const flushMipmap = () => {
+      if (mipmapTimer !== null) {
+        clearTimeout(mipmapTimer);
+        mipmapTimer = null;
+      }
+      if (disposed || !mipmapDirty) return;
+      mipmapDirty = false;
+      g.activeTexture(g.TEXTURE0);
+      g.bindTexture(g.TEXTURE_2D_ARRAY, artArrayTex);
+      g.generateMipmap(g.TEXTURE_2D_ARRAY);
+      wakeRef();
+    };
+
+    const loadArtworks = () => {
+      if (texturesStarted || disposed || artCount === 0) return;
+      texturesStarted = true;
+
       const offscreen = document.createElement("canvas");
       offscreen.width = TEX_SIZE;
       offscreen.height = TEX_SIZE;
       const ctx2d = offscreen.getContext("2d");
+      let settledCount = 0;
+
+      const onSettled = () => {
+        settledCount += 1;
+        if (settledCount >= artCount) {
+          flushMipmap();
+        } else if (mipmapDirty && mipmapTimer === null) {
+          mipmapTimer = setTimeout(flushMipmap, 120);
+        }
+      };
 
       artworkSources.forEach((src, layerIdx) => {
         const img = new Image();
@@ -326,38 +357,51 @@ export function KaleidoTunnel({
           if (disposed || !ctx2d) return;
           const iw = img.naturalWidth || img.width;
           const ih = img.naturalHeight || img.height;
-          if (!iw || !ih) return;
+          if (iw && ih) {
+            // Center-crop proporcional para manter a obra sem distorção no quadro 1:1
+            const scale = Math.max(TEX_SIZE / iw, TEX_SIZE / ih);
+            const sw = TEX_SIZE / scale;
+            const sh = TEX_SIZE / scale;
+            const sx = (iw - sw) * 0.5;
+            const sy = (ih - sh) * 0.5;
 
-          // Center-crop proporcional para manter a obra sem distorção no quadro 1:1
-          const scale = Math.max(TEX_SIZE / iw, TEX_SIZE / ih);
-          const sw = TEX_SIZE / scale;
-          const sh = TEX_SIZE / scale;
-          const sx = (iw - sw) * 0.5;
-          const sy = (ih - sh) * 0.5;
+            ctx2d.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+            ctx2d.drawImage(img, sx, sy, sw, sh, 0, 0, TEX_SIZE, TEX_SIZE);
 
-          ctx2d.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
-          ctx2d.drawImage(img, sx, sy, sw, sh, 0, 0, TEX_SIZE, TEX_SIZE);
-
-          g.activeTexture(g.TEXTURE0);
-          g.bindTexture(g.TEXTURE_2D_ARRAY, artArrayTex);
-          g.texSubImage3D(
-            g.TEXTURE_2D_ARRAY,
-            0,
-            0,
-            0,
-            layerIdx,
-            TEX_SIZE,
-            TEX_SIZE,
-            1,
-            g.RGBA,
-            g.UNSIGNED_BYTE,
-            offscreen,
-          );
-          g.generateMipmap(g.TEXTURE_2D_ARRAY);
+            g.activeTexture(g.TEXTURE0);
+            g.bindTexture(g.TEXTURE_2D_ARRAY, artArrayTex);
+            g.texSubImage3D(
+              g.TEXTURE_2D_ARRAY,
+              0,
+              0,
+              0,
+              layerIdx,
+              TEX_SIZE,
+              TEX_SIZE,
+              1,
+              g.RGBA,
+              g.UNSIGNED_BYTE,
+              offscreen,
+            );
+            mipmapDirty = true;
+          }
+          onSettled();
         };
+        img.onerror = onSettled;
         img.src = src;
       });
-    }
+    };
+
+    const preloadIo = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          loadArtworks();
+          preloadIo.disconnect();
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    preloadIo.observe(host);
 
     let quality = 0.85;
     const resize = () => {
@@ -424,6 +468,7 @@ export function KaleidoTunnel({
       running = true;
       frame = requestAnimationFrame(tick);
     };
+    wakeRef = wake;
     const watch = new IntersectionObserver(
       ([e]) => {
         onScreen = e.isIntersecting;
@@ -511,6 +556,8 @@ export function KaleidoTunnel({
 
     return () => {
       disposed = true;
+      if (mipmapTimer !== null) clearTimeout(mipmapTimer);
+      preloadIo.disconnect();
       cancelAnimationFrame(frame);
       watch.disconnect();
       watched.removeEventListener("pointermove", wake);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Matter from "matter-js";
 
 const SRC_W = 1080;
@@ -337,8 +337,30 @@ export default function JamileRagdollFooter() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRefs = useRef<Record<string, HTMLImageElement | null>>({});
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [nearViewport, setNearViewport] = useState(false);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || nearViewport) return;
+
+    const preloadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setNearViewport(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    preloadObserver.observe(stage);
+
+    return () => {
+      preloadObserver.disconnect();
+    };
+  }, [nearViewport]);
 
   useLayoutEffect(() => {
+    if (!nearViewport) return;
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     if (!stage || !canvas) return;
@@ -686,8 +708,29 @@ export default function JamileRagdollFooter() {
         return { x: worldX, y: worldY };
       };
 
+      let windowDragListenersAttached = false;
+      const attachWindowDragListeners = () => {
+        if (windowDragListenersAttached) return;
+        windowDragListenersAttached = true;
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", releaseDrag, true);
+        window.addEventListener("pointercancel", releaseDrag, true);
+        window.addEventListener("mouseup", releaseDrag, true);
+        window.addEventListener("blur", releaseDrag);
+      };
+      const detachWindowDragListeners = () => {
+        if (!windowDragListenersAttached) return;
+        windowDragListenersAttached = false;
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", releaseDrag, true);
+        window.removeEventListener("pointercancel", releaseDrag, true);
+        window.removeEventListener("mouseup", releaseDrag, true);
+        window.removeEventListener("blur", releaseDrag);
+      };
+
       const releaseDrag = (event?: Event) => {
         void event;
+        detachWindowDragListeners();
         if (!dragConstraint) return;
         impactFaceTimer = IMPACT_FRAMES;
         Matter.Composite.remove(engine.world, dragConstraint);
@@ -731,6 +774,7 @@ export default function JamileRagdollFooter() {
           render: { visible: false },
         });
         Matter.Composite.add(engine.world, dragConstraint);
+        attachWindowDragListeners();
       };
 
       const wind = () => {
@@ -904,11 +948,6 @@ export default function JamileRagdollFooter() {
         canvas.addEventListener("pointercancel", releaseDrag);
         canvas.addEventListener("mouseup", releaseDrag);
         canvas.addEventListener("blur", releaseDrag);
-        window.addEventListener("pointermove", onPointerMove);
-        window.addEventListener("pointerup", releaseDrag, true);
-        window.addEventListener("pointercancel", releaseDrag, true);
-        window.addEventListener("mouseup", releaseDrag, true);
-        window.addEventListener("blur", releaseDrag);
       }
 
       const observer = new IntersectionObserver(
@@ -949,11 +988,7 @@ export default function JamileRagdollFooter() {
         canvas.removeEventListener("pointercancel", releaseDrag);
         canvas.removeEventListener("mouseup", releaseDrag);
         canvas.removeEventListener("blur", releaseDrag);
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerup", releaseDrag, true);
-        window.removeEventListener("pointercancel", releaseDrag, true);
-        window.removeEventListener("mouseup", releaseDrag, true);
-        window.removeEventListener("blur", releaseDrag);
+        detachWindowDragListeners();
         if (running) Matter.Runner.stop(runner);
         Matter.World.clear(engine.world, false);
         Matter.Engine.clear(engine);
@@ -976,7 +1011,7 @@ export default function JamileRagdollFooter() {
       resizeObserver.disconnect();
       stopWorld();
     };
-  }, []);
+  }, [nearViewport]);
 
   return (
     <footer
@@ -990,7 +1025,7 @@ export default function JamileRagdollFooter() {
             ref={(node) => {
               imgRefs.current[part.id] = node;
             }}
-            src={part.src}
+            src={nearViewport ? part.src : undefined}
             alt=""
             draggable={false}
             aria-hidden
@@ -1024,12 +1059,12 @@ export default function JamileRagdollFooter() {
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 pt-24">
         <div className="mx-auto w-full max-w-7xl px-8 lg:px-16">
-          <p className="text-[11px] tracking-[0.28em] text-zinc-400 uppercase">Contato</p>
-          <h2 className="mt-4 text-6xl leading-none font-medium tracking-tight md:text-8xl">RAW</h2>
+          <p className="text-[11px] tracking-[0.28em] text-zinc-400 uppercase">MARINGÁ · PR</p>
+          <h2 className="mt-4 text-6xl leading-none font-medium tracking-tight md:text-8xl">ATÉ LOGO.</h2>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-zinc-400">
-            Galeria de arte contemporânea. Curadoria e obras originais.
+            Curadoria autoral, obras originais e projetos sob medida.
           </p>
-          <p className="mt-10 text-[10px] tracking-[0.22em] text-zinc-500 uppercase">Arraste Jamile</p>
+          <p className="mt-10 text-[10px] tracking-[0.22em] text-zinc-500 uppercase">ARRASTE A JAMILE</p>
         </div>
       </div>
 

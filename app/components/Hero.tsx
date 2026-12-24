@@ -73,7 +73,7 @@ export default function Hero({ reveal = true }: HeroProps) {
       <RawLiquidCursor />
       {reveal ? (
         <HeroLineArtCanvas
-          src="/assets/hero-faces.png"
+          src="/assets/hero-faces.webp"
           alt="Obra em linhas brancas: rostos sobrepostos em perfil e de frente"
           className="absolute top-0 left-0 z-0 ml-0 h-[62%] w-full overflow-hidden pl-0 lg:h-full lg:w-[55%]"
           inkColor="#FFFFFF"

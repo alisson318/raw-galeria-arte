@@ -15,7 +15,7 @@ export default function GaleriaFundadoraHero() {
           "À frente da RAW Galeria em Maringá, Jamile une olhar autoral e consultoria próxima para conectar obras originais a colecionadores e projetos de arquitetura.",
       }}
       portrait={{
-        src: "/assets/jamile-retrato.png",
+        src: "/assets/jamile-retrato.webp",
         alt: "Jamile Elias, fundadora e curadora da RAW Galeria de Arte",
         width: 900,
         height: 1125,

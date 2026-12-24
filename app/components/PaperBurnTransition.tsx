@@ -8,16 +8,41 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 export type PaperBurnTransitionProps = {
-  /** Content sitting on top of the black paper (e.g. `<Hero />`) that fades out on scroll. */
+  /** Content sitting on top of the burning paper (e.g. `<Hero />`) that fades out on scroll. */
   overlay: React.ReactNode;
-  /** Content underneath revealed as the black paper burns away (e.g. `<HangingGlassGallery />`). */
+  /** Content underneath revealed as the paper burns away (e.g. `<GaleriaManifesto />`). */
   children: React.ReactNode;
   /** Scroll track height as a multiple of the sticky viewport height. */
   scrollLength?: number;
+  /** Sticky deadzone before the burn starts, as a multiple of the viewport height (e.g. `1.5` = 150svh). */
+  holdLength?: number;
+  /** Visual tone of the overlay before the burn progresses. */
+  overlayTone?: "dark" | "light";
   /** Visual tone of the revealed underlay so nav-tone observers follow the background transition. */
   underlayTone?: "dark" | "light";
+  /** Hex color of the WebGL paper sheet (sRGB) so it matches the overlay surface. */
+  paperColor?: string;
+  /** When true, keeps pointer events enabled on the overlay until it fades out. */
+  interactiveOverlay?: boolean;
   className?: string;
 };
+
+function parseHexSrgb(hex: string): [number, number, number] {
+  const clean = hex.trim().replace(/^#/, "");
+  const full =
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return [0, 0, 0];
+  return [
+    parseInt(full.slice(0, 2), 16) / 255,
+    parseInt(full.slice(2, 4), 16) / 255,
+    parseInt(full.slice(4, 6), 16) / 255,
+  ];
+}
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -79,12 +104,6 @@ const PAPER_FRAG = [
   "  float scorch = 1.0 - smoothstep(0.0, 26.0 * uDpr, px2);",
   "  float ember = 1.0 - smoothstep(0.6 * uDpr, 2.2 * uDpr, px2);",
   "  vec3 col = uPaper;",
-  "  col += (hash(floor(px)) - 0.5) * 0.02;",
-  "  vec2 gp = px / uDpr;",
-  "  vec2 gd = abs(fract(gp / 40.0 + 0.5) - 0.5) * 40.0;",
-  "  float line = 1.0 - smoothstep(0.0, 0.9, min(gd.x, gd.y));",
-  "  col *= 1.0 - line * 0.05;",
-  "  col *= 1.0 - 0.07 * smoothstep(0.35, 1.0, length(c));",
   "  col = mix(col, col * 0.32, scorch * scorch * 0.85 * smoothstep(0.0, 0.025, uProg));",
   "  col = mix(col, vec3(1.0, 0.6, 0.28), ember * 0.95 * step(0.001, uProg));",
   "  gl_FragColor = vec4(col, a);",
@@ -92,14 +111,18 @@ const PAPER_FRAG = [
 ].join("\n");
 
 const PBT_CSS = `
-.pbt-root { position: relative; width: 100%; }
+.pbt-root { position: relative; width: 100%; background: var(--pbt-paper, #000000); }
 .pbt-track { position: relative; width: 100%; }
+.pbt-underlay {
+  position: sticky; top: 0; z-index: 1; width: 100%; min-height: 100svh;
+}
+.pbt-cover-track {
+  position: absolute; inset: 0 0 auto 0; z-index: 10; width: 100%;
+  pointer-events: none;
+}
 .pbt-stage {
   position: sticky; top: 0; width: 100%; height: 100svh; overflow: hidden;
-  background: #000;
-}
-.pbt-underlay {
-  position: relative; z-index: 1; width: 100%; height: 100%;
+  background: transparent; pointer-events: none;
 }
 .pbt-canvas {
   position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%;
@@ -107,8 +130,8 @@ const PBT_CSS = `
 }
 .pbt-overlay {
   position: absolute; inset: 0; z-index: 20; width: 100%; height: 100%;
-  overflow: hidden; pointer-events: none; will-change: opacity;
-  background: #000000;
+  overflow: hidden; pointer-events: none; touch-action: pan-y;
+  will-change: opacity; background: var(--pbt-paper, #000000);
 }
 .pbt-root[data-pbt-ready="1"] .pbt-overlay {
   background: transparent;
@@ -123,8 +146,14 @@ const PBT_CSS = `
   margin-left: 0 !important;
   transform: none;
 }
+.pbt-root[data-pbt-ready="1"] .pbt-overlay .ea-hero {
+  background: transparent !important;
+  background-color: transparent !important;
+  min-height: 100% !important;
+  height: 100% !important;
+}
 .pbt-root[data-pbt-fallback="1"] .pbt-overlay > * {
-  background: #000000 !important;
+  background: var(--pbt-paper, #000000) !important;
 }
 `;
 
@@ -140,11 +169,17 @@ export default function PaperBurnTransition({
   overlay,
   children,
   scrollLength = 2.2,
+  holdLength = 0,
+  overlayTone = "dark",
   underlayTone = "dark",
+  paperColor = "#000000",
+  interactiveOverlay = false,
   className,
 }: PaperBurnTransitionProps) {
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   const trackRef = React.useRef<HTMLDivElement | null>(null);
+  const underlayRef = React.useRef<HTMLDivElement | null>(null);
+  const coverTrackRef = React.useRef<HTMLDivElement | null>(null);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const overlayRef = React.useRef<HTMLDivElement | null>(null);
@@ -152,14 +187,17 @@ export default function PaperBurnTransition({
   React.useEffect(() => {
     const root = rootRef.current;
     const track = trackRef.current;
+    const underlay = underlayRef.current;
+    const coverTrack = coverTrackRef.current;
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     const overlayEl = overlayRef.current;
-    if (!root || !track || !stage || !canvas || !overlayEl) return;
+    if (!root || !track || !underlay || !coverTrack || !stage || !canvas || !overlayEl) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
-      track.style.height = "100svh";
+      track.style.height = "auto";
+      coverTrack.style.display = "none";
       canvas.style.visibility = "hidden";
       canvas.style.pointerEvents = "none";
       overlayEl.style.opacity = "0";
@@ -186,6 +224,7 @@ export default function PaperBurnTransition({
     const paperScene = new THREE.Scene();
     const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    const [pr, pg, pb] = parseHexSrgb(paperColor);
 
     let paperGeo: THREE.PlaneGeometry | null = null;
     let paperMat: THREE.ShaderMaterial | null = null;
@@ -199,7 +238,7 @@ export default function PaperBurnTransition({
           uRes: { value: new THREE.Vector2(1, 1) },
           uProg: { value: 0 },
           uDpr: { value: 1 },
-          uPaper: { value: new THREE.Vector3(0, 0, 0) },
+          uPaper: { value: new THREE.Vector3(pr, pg, pb) },
         },
         vertexShader: PAPER_VERT,
         fragmentShader: PAPER_FRAG,
@@ -220,51 +259,14 @@ export default function PaperBurnTransition({
     let lastP = -1;
     let dirty = true;
     let visible = true;
+    let mounted = false;
     let raf = 0;
     let last = performance.now();
-
-    const layout = () => {
-      const r = stage.getBoundingClientRect();
-      const W = Math.max(1, r.width);
-      const H = Math.max(1, r.height);
-      track.style.height = `${H * scrollLength}px`;
-
-      if (renderer && paperMat) {
-        const dpr = renderer.getPixelRatio();
-        renderer.setSize(W, H, false);
-        paperMat.uniforms.uRes.value.set(Math.round(W * dpr), Math.round(H * dpr));
-        paperMat.uniforms.uDpr.value = dpr;
-      }
-      dirty = true;
-      refreshScrollTriggers();
-    };
-
-    const ro = new ResizeObserver(layout);
-    ro.observe(stage);
-    layout();
-
-    const readProgress = () => {
-      const range = root.offsetHeight - window.innerHeight;
-      if (range <= 0) {
-        target = 0;
-        return;
-      }
-      const top = root.getBoundingClientRect().top;
-      target = clamp(-top / range);
-    };
-
-    const st = ScrollTrigger.create({
-      trigger: root,
-      start: "top top",
-      end: "bottom bottom",
-      onUpdate: readProgress,
-      onEnter: readProgress,
-      onLeave: readProgress,
-      onEnterBack: readProgress,
-      onLeaveBack: readProgress,
-    });
-    readProgress();
-    p = target;
+    let holdRange = 0;
+    let burnRange = 0;
+    let lastW = 0;
+    let lastH = 0;
+    let lastUnderlayH = 0;
 
     let readySent = false;
     const renderCurrent = () => {
@@ -272,14 +274,12 @@ export default function PaperBurnTransition({
       const heroFade = 1 - chsEaseOut(span(p, 0.04, 0.8));
       const finished = burn >= 0.99;
 
-      root.setAttribute(
-        "data-nav-tone",
-        underlayTone === "light" && burn >= 0.45 ? "light" : "dark",
-      );
+      root.setAttribute("data-nav-tone", burn >= 0.45 ? underlayTone : overlayTone);
 
       overlayEl.style.opacity = finished ? "0" : heroFade.toFixed(3);
       overlayEl.style.visibility = finished || heroFade <= 0.001 ? "hidden" : "visible";
-      overlayEl.style.pointerEvents = "none";
+      overlayEl.style.pointerEvents =
+        interactiveOverlay && !finished && heroFade > 0.05 ? "auto" : "none";
 
       if (renderer && paperMat) {
         if (finished) {
@@ -301,10 +301,8 @@ export default function PaperBurnTransition({
       lastP = p;
     };
 
-    // Draw the initial WebGL black paper frame immediately before removing the opaque backdrop.
-    renderCurrent();
-
     const frame = (now: number) => {
+      raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
@@ -315,21 +313,100 @@ export default function PaperBurnTransition({
         renderCurrent();
       }
 
-      raf = visible ? requestAnimationFrame(frame) : 0;
+      if (visible && (dirty || Math.abs(target - p) >= 1e-4)) {
+        raf = requestAnimationFrame(frame);
+      }
     };
+
+    const scheduleFrame = () => {
+      if (!visible || raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+
+    const layout = () => {
+      const r = stage.getBoundingClientRect();
+      const W = Math.max(1, Math.round(r.width));
+      const H = Math.max(1, Math.round(r.height));
+      const underlayH = Math.max(H, Math.round(underlay.offsetHeight));
+      if (W === lastW && H === lastH && underlayH === lastUnderlayH) return;
+
+      lastW = W;
+      lastH = H;
+      lastUnderlayH = underlayH;
+
+      const holdScroll = H * Math.max(0, holdLength);
+      const burnScroll = H * Math.max(0.2, scrollLength - 1);
+      holdRange = holdScroll;
+      burnRange = burnScroll;
+      track.style.height = `${holdScroll + burnScroll + underlayH}px`;
+      coverTrack.style.height = `${holdScroll + burnScroll + H}px`;
+      root.dataset.pbtRevealOffset = String(Math.round(holdScroll + burnScroll * 0.25));
+
+      if (renderer && paperMat) {
+        const dpr = renderer.getPixelRatio();
+        renderer.setSize(W, H, false);
+        paperMat.uniforms.uRes.value.set(Math.round(W * dpr), Math.round(H * dpr));
+        paperMat.uniforms.uDpr.value = dpr;
+      }
+      dirty = true;
+      // Guarantee 1 rendered frame immediately on resize so the WebGL canvas is never blank.
+      if (mounted) {
+        renderCurrent();
+      }
+      refreshScrollTriggers();
+    };
+
+    const ro = new ResizeObserver(layout);
+    ro.observe(stage);
+    ro.observe(underlay);
+    layout();
+
+    const readProgress = () => {
+      if (burnRange <= 0) {
+        target = 0;
+      } else {
+        const top = root.getBoundingClientRect().top;
+        target = clamp((-top - holdRange) / burnRange);
+      }
+      if (mounted && (dirty || Math.abs(target - p) >= 1e-4)) {
+        scheduleFrame();
+      }
+    };
+
+    const st = ScrollTrigger.create({
+      trigger: root,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: readProgress,
+      onEnter: readProgress,
+      onLeave: readProgress,
+      onEnterBack: readProgress,
+      onLeaveBack: readProgress,
+    });
+    readProgress();
+    p = target;
+    mounted = true;
+
+    // Draw the initial WebGL paper frame immediately before removing the opaque backdrop.
+    renderCurrent();
 
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && !raf) {
-          last = performance.now();
-          raf = requestAnimationFrame(frame);
+        if (visible) {
+          readProgress();
+          if (dirty || Math.abs(target - p) >= 1e-4) {
+            scheduleFrame();
+          }
+        } else if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
         }
       },
       { rootMargin: "20% 0px" },
     );
     io.observe(root);
-    raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -337,31 +414,43 @@ export default function PaperBurnTransition({
       ro.disconnect();
       st.kill();
       root.removeAttribute("data-pbt-ready");
+      delete root.dataset.pbtRevealOffset;
       paperGeo?.dispose();
       paperMat?.dispose();
       paperScene.clear();
       renderer?.dispose();
       refreshScrollTriggers();
     };
-  }, [scrollLength, underlayTone]);
+  }, [scrollLength, holdLength, overlayTone, underlayTone, paperColor, interactiveOverlay]);
+
+  const initialTrackSvh = (scrollLength + Math.max(0, holdLength)) * 100;
 
   return (
     <div
       ref={rootRef}
-      data-nav-tone="dark"
+      data-nav-tone={overlayTone}
       className={"pbt-root" + (className ? " " + className : "")}
+      style={{ "--pbt-paper": paperColor } as React.CSSProperties}
     >
       <style>{PBT_CSS}</style>
       <div
         ref={trackRef}
         className="pbt-track"
-        style={{ height: `${scrollLength * 100}svh` }}
+        style={{ height: `${initialTrackSvh}svh` }}
       >
-        <div ref={stageRef} className="pbt-stage">
-          <div className="pbt-underlay">{children}</div>
-          <canvas ref={canvasRef} className="pbt-canvas" aria-hidden="true" />
-          <div ref={overlayRef} className="pbt-overlay">
-            {overlay}
+        <div ref={underlayRef} className="pbt-underlay">
+          {children}
+        </div>
+        <div
+          ref={coverTrackRef}
+          className="pbt-cover-track"
+          style={{ height: `${initialTrackSvh}svh` }}
+        >
+          <div ref={stageRef} className="pbt-stage">
+            <canvas ref={canvasRef} className="pbt-canvas" aria-hidden="true" />
+            <div ref={overlayRef} className="pbt-overlay">
+              {overlay}
+            </div>
           </div>
         </div>
       </div>

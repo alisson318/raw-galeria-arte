@@ -6,7 +6,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { artworkById, parseCm } from "./artwork-dimensions";
-import { HeroButton } from "./HeroButton";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -19,10 +18,16 @@ const CENTER_X = SOFA.x + SOFA.w / 2;
 
 type Placed = { src: string; alt: string; x: number; y: number; w: number; h: number };
 
-function layout(ids: string[], gap: number) {
+function layout(
+  ids: string[],
+  gap: number,
+  options?: { cols?: number; pieceSize?: number },
+) {
   const pieces = ids.flatMap((id) => {
     const work = artworkById(id);
-    const { w, h } = parseCm(work.dimensions);
+    const parsed = parseCm(work.dimensions);
+    const w = options?.pieceSize ?? parsed.w;
+    const h = options?.pieceSize ?? parsed.h;
     return work.images.map((src, index) => ({
       src,
       alt:
@@ -33,6 +38,36 @@ function layout(ids: string[], gap: number) {
       h,
     }));
   });
+
+  if (options?.cols && options.cols > 1) {
+    const cols = options.cols;
+    const rows = Math.ceil(pieces.length / cols);
+    const cellW = Math.max(...pieces.map((p) => p.w));
+    const cellH = Math.max(...pieces.map((p) => p.h));
+    const totalW = cols * cellW + gap * (cols - 1);
+    const totalH = rows * cellH + gap * (rows - 1);
+    const startX = CENTER_X - totalW / 2;
+    const startY = AXIS_Y - totalH / 2;
+
+    const placed: Placed[] = pieces.map((piece, index) => {
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      return {
+        ...piece,
+        x: startX + col * (cellW + gap) + (cellW - piece.w) / 2,
+        y: startY + row * (cellH + gap) + (cellH - piece.h) / 2,
+      };
+    });
+
+    return {
+      placed,
+      left: startX,
+      right: startX + totalW,
+      top: startY,
+      bottom: startY + totalH,
+    };
+  }
+
   const total = pieces.reduce((sum, piece) => sum + piece.w, 0) + gap * (pieces.length - 1);
   let cursor = CENTER_X - total / 2;
   const placed: Placed[] = pieces.map((piece) => {
@@ -62,7 +97,7 @@ const COMPOSITIONS = [
     id: "conjunto",
     label: "Conjunto",
     caption: "Pulso, Dani Braido · 4 telas de 23 × 23 cm",
-    ...layout(["pulso"], 6),
+    ...layout(["pulso"], 8, { cols: 2, pieceSize: 42 }),
   },
 ] as const;
 
@@ -70,17 +105,17 @@ const STEPS = [
   {
     term: "Leitura do projeto",
     detail:
-      "Planta, fotos ou render do ambiente, paleta de materiais e a luz que a parede recebe ao longo do dia.",
+      "Análise de planta, fotos ou render, paleta de materiais e incidência de luz ao longo do dia.",
   },
   {
-    term: "Seleção ou encomenda",
+    term: "Curadoria ou encomenda",
     detail:
-      "Obras do acervo escolhidas para aquele espaço, ou uma peça original encomendada a um artista da galeria na medida da parede.",
+      "Seleção precisa no acervo da galeria ou criação de uma peça original com nossos artistas, feita sob medida para o projeto.",
   },
   {
     term: "Instalação",
     detail:
-      "Altura, eixo e iluminação definidos com olhar de expografia, e montagem feita pela equipe da RAW no local.",
+      "Definição técnica de altura, eixo e iluminação com olhar de expografia, e montagem final feita pela equipe da RAW no local.",
   },
 ] as const;
 
@@ -135,6 +170,12 @@ export default function GaleriaProjetos() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const burnRoot = rootRef.current?.closest<HTMLElement>(".pbt-root");
+        const burnRevealStart = () => {
+          const offset = Number(burnRoot?.dataset.pbtRevealOffset ?? 0);
+          return offset > 0 ? `${offset}px top` : "16% top";
+        };
+
         gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((group) => {
           gsap.fromTo(
             group.querySelectorAll("[data-reveal]"),
@@ -145,7 +186,9 @@ export default function GaleriaProjetos() {
               duration: 0.9,
               ease: EASE,
               stagger: 0.09,
-              scrollTrigger: { trigger: group, start: "top 80%" },
+              scrollTrigger: burnRoot
+                ? { trigger: burnRoot, start: burnRevealStart }
+                : { trigger: group, start: "top 80%" },
             },
           );
         });
@@ -158,12 +201,16 @@ export default function GaleriaProjetos() {
             duration: 1.1,
             ease: EASE,
             stagger: 0.12,
-            scrollTrigger: { trigger: "[data-steps]", start: "top 85%" },
+            scrollTrigger: burnRoot
+              ? { trigger: burnRoot, start: burnRevealStart }
+              : { trigger: "[data-steps]", start: "top 85%" },
           },
         );
 
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: "[data-elevation]", start: "top 78%" },
+          scrollTrigger: burnRoot
+            ? { trigger: burnRoot, start: burnRevealStart }
+            : { trigger: "[data-elevation]", start: "top 78%" },
         });
         tl.fromTo(
           "[data-draw]",
@@ -240,69 +287,59 @@ export default function GaleriaProjetos() {
     <section
       ref={rootRef}
       aria-labelledby="galeria-projetos-title"
-      className="relative w-full bg-[#F4F3EF] pt-24 pb-28 text-[#161513] md:pt-28 md:pb-36"
+      className="relative flex min-h-svh w-full items-center bg-[#F4F3EF] pt-24 pb-12 text-[#161513] lg:pt-24 lg:pb-10"
     >
-      <div className="g-wrap">
-        <div className="flex w-full flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-[#C8C4BA] pt-5 font-tight text-[11px] uppercase tracking-[0.18em] text-[#161513]/55">
-          <span>
-            <span className="tabular-nums text-[#161513]">04</span>
-            <span className="mx-3 inline-block h-px w-6 translate-y-[-3px] bg-[#C8C4BA]" />
-            Projetos sob medida
-          </span>
-          <span>Arquitetura · Interiores · Coleção</span>
-        </div>
+      <div className="g-wrap w-full">
+        <div
+          data-reveal-group
+          className="grid grid-cols-1 gap-y-7 lg:grid-cols-[1.08fr_1.12fr] lg:items-stretch lg:gap-x-10 lg:gap-y-10"
+        >
+          <div className="contents lg:flex lg:flex-col lg:justify-between">
+            <div className="contents lg:block">
+              <h2
+                id="galeria-projetos-title"
+                data-reveal
+                className="order-1 text-center font-instrument-serif text-[clamp(2.75rem,5vw,5.2rem)] font-normal leading-[0.94] tracking-[-0.025em] text-balance lg:order-none lg:text-left lg:text-[clamp(3.6rem,5vw,5.2rem)]"
+              >
+                A obra certa, na medida da parede.
+              </h2>
+              <p
+                data-reveal
+                className="order-3 mx-auto mt-0 max-w-[48ch] text-center font-tight text-[15px] leading-[1.55] tracking-[-0.01em] text-[#161513]/75 text-pretty md:text-[15.5px] lg:order-none lg:mx-0 lg:mt-8 lg:text-left"
+              >
+                Cada espaço pede uma escala, uma luz e um ritmo próprios.
+                Trabalhamos lado a lado com arquitetos, designers de interiores e
+                colecionadores para escolher ou encomendar a obra que dialoga de
+                verdade com a arquitetura do ambiente.
+              </p>
+            </div>
 
-        <div className="mt-14 grid grid-cols-1 gap-y-16 md:mt-20 lg:grid-cols-12 lg:gap-x-6">
-          <div data-reveal-group className="lg:col-span-5">
-            <h2
-              id="galeria-projetos-title"
-              data-reveal
-              className="font-instrument-serif text-[clamp(2.5rem,5vw,4.75rem)] font-normal leading-[1.02] tracking-[-0.03em] text-balance"
-            >
-              A obra certa, na medida da parede.
-            </h2>
-            <p
-              data-reveal
-              className="mt-8 max-w-[46ch] font-tight text-[16px] leading-[1.6] tracking-[-0.01em] text-[#161513]/75 text-pretty md:text-[17px]"
-            >
-              Cada parede tem uma medida, uma luz e uma rotina. Arquitetos,
-              designers de interiores e colecionadores trazem o projeto, e a RAW
-              chega à obra que cabe ali, do acervo ou encomendada a um artista
-              da galeria.
-            </p>
-
-            <dl data-steps className="mt-12">
+            <dl data-steps className="order-4 mt-1 lg:order-none lg:mt-6">
               {STEPS.map(({ term, detail }) => (
-                <div key={term} data-reveal className="relative py-5">
+                <div key={term} data-reveal className="relative py-3 last:pb-0">
                   <span
                     data-hairline
                     aria-hidden="true"
                     className="absolute inset-x-0 top-0 h-px origin-left bg-[#C8C4BA]"
                   />
-                  <div className="grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,11rem)_1fr] sm:gap-x-6">
-                    <dt className="font-tight text-[11px] uppercase leading-[1.9] tracking-[0.18em] text-[#161513]">
+                  <div className="grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,10.5rem)_1fr] sm:gap-x-5">
+                    <dt className="font-tight text-[11px] uppercase leading-[1.8] tracking-[0.18em] text-[#161513]">
                       {term}
                     </dt>
-                    <dd className="font-tight text-[15px] leading-[1.55] tracking-[-0.01em] text-[#161513]/65">
+                    <dd className="font-tight text-[14px] leading-[1.5] tracking-[-0.01em] text-[#161513]/65">
                       {detail}
                     </dd>
                   </div>
                 </div>
               ))}
             </dl>
-
-            <div data-reveal className="mt-10">
-              <HeroButton href="/contato" variant="primary">
-                Iniciar um projeto
-              </HeroButton>
-            </div>
           </div>
 
-          <figure className="lg:col-span-7 lg:col-start-6 lg:pl-6">
+          <figure className="order-2 flex flex-col lg:order-none lg:pl-2">
             <div
               role="group"
               aria-label="Composições na parede"
-              className="flex flex-wrap gap-x-6 gap-y-2 border-b border-[#C8C4BA]"
+              className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#C8C4BA]"
             >
               {COMPOSITIONS.map((item, index) => {
                 const isActive = index === active;
@@ -312,7 +349,7 @@ export default function GaleriaProjetos() {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => select(index)}
-                    className={`relative -mb-px min-h-11 cursor-pointer border-b py-3 font-tight text-[13px] font-medium tracking-[-0.01em] transition-colors duration-300 ${
+                    className={`relative -mb-px min-h-10 cursor-pointer border-b py-2 font-tight text-[13px] font-medium tracking-[-0.01em] transition-colors duration-300 ${
                       isActive
                         ? "border-[#161513] text-[#161513]"
                         : "border-transparent text-[#161513]/45 hover:text-[#161513]/80"
@@ -324,155 +361,160 @@ export default function GaleriaProjetos() {
               })}
             </div>
 
-            <div
-              data-elevation
-              className="relative mt-6 w-full bg-[#EAE8E1]"
-              style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
-                className="absolute inset-0 h-full w-full overflow-visible"
+            <div className="mt-3 flex flex-1 items-center justify-center bg-[#EAE8E1] px-2 py-2 lg:px-4">
+              <div
+                data-elevation
+                className="relative w-full"
+                style={{
+                  aspectRatio: `${VIEW.w} / ${VIEW.h}`,
+                  maxWidth: `min(100%, calc(min(420px, 52svh) * ${VIEW.w} / ${VIEW.h}))`,
+                }}
               >
-                <g opacity={0.85}>
-                  <path data-draw pathLength={1} strokeDasharray="1" d={`M0 0 H${WALL.w}`} {...STROKE} />
-                  <path
-                    data-draw
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M-24 ${WALL.h} H${WALL.w + 24}`}
-                    {...STROKE}
-                    strokeWidth={1.3}
-                  />
-                  <path data-draw pathLength={1} strokeDasharray="1" d={`M0 0 V${WALL.h}`} {...STROKE} />
-                  <path data-draw pathLength={1} strokeDasharray="1" d={`M${WALL.w} 0 V${WALL.h}`} {...STROKE} />
-                  <path
-                    data-draw
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M0 ${WALL.h - 8} H${WALL.w}`}
-                    {...STROKE}
-                    opacity={0.4}
-                  />
-                  <path
-                    data-draw
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M${SOFA.x + 2} ${WALL.h - 4} V222 H90 V200 H270 V222 H${SOFA.x + SOFA.w - 2} V${WALL.h - 4} Z`}
-                    {...STROKE}
-                  />
-                  <path
-                    data-draw
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M90 238 H270 M180 200 V238 M90 238 V${WALL.h - 4} M270 238 V${WALL.h - 4} M${SOFA.x + 8} ${WALL.h - 4} V${WALL.h} M${SOFA.x + SOFA.w - 8} ${WALL.h - 4} V${WALL.h}`}
-                    {...STROKE}
-                    opacity={0.55}
-                  />
-                  <path
-                    data-draw
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d="M110 0 V7 M250 0 V7"
-                    {...STROKE}
-                  />
-                  <circle cx={110} cy={10} r={3} {...STROKE} />
-                  <circle cx={250} cy={10} r={3} {...STROKE} />
-                </g>
-
-                <path
-                  d={`M0 ${AXIS_Y} H${WALL.w}`}
-                  {...STROKE}
-                  strokeDasharray="3 4"
-                  strokeWidth={0.5}
-                  opacity={0.35}
-                />
-
-                <g opacity={0.55}>
-                  <path
-                    data-draw
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M-18 ${AXIS_Y} V${WALL.h} M-22 ${AXIS_Y} H-14 M-22 ${WALL.h} H-14`}
-                    {...STROKE}
-                  />
-                  <path
-                    data-draw
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M${WALL.w + 18} 0 V${WALL.h} M${WALL.w + 14} 0 H${WALL.w + 22} M${WALL.w + 14} ${WALL.h} H${WALL.w + 22}`}
-                    {...STROKE}
-                  />
-                  <path
-                    data-draw
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M${SOFA.x} ${WALL.h + 14} H${SOFA.x + SOFA.w} M${SOFA.x} ${WALL.h + 10} V${WALL.h + 18} M${SOFA.x + SOFA.w} ${WALL.h + 10} V${WALL.h + 18}`}
-                    {...STROKE}
-                  />
-                </g>
-
-                <g key={composition.id} data-composition opacity={0.75}>
-                  <path
-                    data-dim
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M${cl} ${dimTop} H${cr} M${cl} ${dimTop - 4} V${dimTop + 4} M${cr} ${dimTop - 4} V${dimTop + 4}`}
-                    {...STROKE}
-                  />
-                  <path
-                    data-dim
-                    pathLength={1}
-                    strokeDasharray="1"
-                    d={`M${dimRight} ${ct} V${cb} M${dimRight - 4} ${ct} H${dimRight + 4} M${dimRight - 4} ${cb} H${dimRight + 4}`}
-                    {...STROKE}
-                  />
-                </g>
-              </svg>
-
-              <div key={composition.id} data-composition className="absolute inset-0">
-                {composition.placed.map((piece) => (
-                  <div
-                    key={piece.src}
-                    data-piece
-                    className="absolute shadow-[0_1px_1px_rgba(22,21,19,0.10),0_12px_18px_-12px_rgba(22,21,19,0.45)]"
-                    style={{
-                      left: left(piece.x),
-                      top: top(piece.y),
-                      width: `${(piece.w / VIEW.w) * 100}%`,
-                      height: `${(piece.h / VIEW.h) * 100}%`,
-                    }}
-                  >
-                    <Image
-                      src={piece.src}
-                      alt={piece.alt}
-                      fill
-                      sizes="(min-width: 1024px) 14vw, 25vw"
-                      className="object-cover"
+                <svg
+                  aria-hidden="true"
+                  viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+                  className="absolute inset-0 h-full w-full overflow-visible"
+                >
+                  <g opacity={0.85}>
+                    <path data-draw pathLength={1} strokeDasharray="1" d={`M0 0 H${WALL.w}`} {...STROKE} />
+                    <path
+                      data-draw
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M-24 ${WALL.h} H${WALL.w + 24}`}
+                      {...STROKE}
+                      strokeWidth={1.3}
                     />
-                  </div>
-                ))}
+                    <path data-draw pathLength={1} strokeDasharray="1" d={`M0 0 V${WALL.h}`} {...STROKE} />
+                    <path data-draw pathLength={1} strokeDasharray="1" d={`M${WALL.w} 0 V${WALL.h}`} {...STROKE} />
+                    <path
+                      data-draw
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M0 ${WALL.h - 8} H${WALL.w}`}
+                      {...STROKE}
+                      opacity={0.4}
+                    />
+                    <path
+                      data-draw
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M${SOFA.x + 2} ${WALL.h - 4} V222 H90 V200 H270 V222 H${SOFA.x + SOFA.w - 2} V${WALL.h - 4} Z`}
+                      {...STROKE}
+                    />
+                    <path
+                      data-draw
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M90 238 H270 M180 200 V238 M90 238 V${WALL.h - 4} M270 238 V${WALL.h - 4} M${SOFA.x + 8} ${WALL.h - 4} V${WALL.h} M${SOFA.x + SOFA.w - 8} ${WALL.h - 4} V${WALL.h}`}
+                      {...STROKE}
+                      opacity={0.55}
+                    />
+                    <path
+                      data-draw
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d="M110 0 V7 M250 0 V7"
+                      {...STROKE}
+                    />
+                    <circle cx={110} cy={10} r={3} {...STROKE} />
+                    <circle cx={250} cy={10} r={3} {...STROKE} />
+                  </g>
 
-                <DimLabel x={CENTER_X} y={dimTop - 8}>
-                  {`${Math.round(cr - cl)} cm`}
+                  <path
+                    d={`M0 ${AXIS_Y} H${WALL.w}`}
+                    {...STROKE}
+                    strokeDasharray="3 4"
+                    strokeWidth={0.5}
+                    opacity={0.35}
+                  />
+
+                  <g opacity={0.55}>
+                    <path
+                      data-draw
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M-18 ${AXIS_Y} V${WALL.h} M-22 ${AXIS_Y} H-14 M-22 ${WALL.h} H-14`}
+                      {...STROKE}
+                    />
+                    <path
+                      data-draw
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M${WALL.w + 18} 0 V${WALL.h} M${WALL.w + 14} 0 H${WALL.w + 22} M${WALL.w + 14} ${WALL.h} H${WALL.w + 22}`}
+                      {...STROKE}
+                    />
+                    <path
+                      data-draw
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M${SOFA.x} ${WALL.h + 14} H${SOFA.x + SOFA.w} M${SOFA.x} ${WALL.h + 10} V${WALL.h + 18} M${SOFA.x + SOFA.w} ${WALL.h + 10} V${WALL.h + 18}`}
+                      {...STROKE}
+                    />
+                  </g>
+
+                  <g key={composition.id} data-composition opacity={0.75}>
+                    <path
+                      data-dim
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M${cl} ${dimTop} H${cr} M${cl} ${dimTop - 4} V${dimTop + 4} M${cr} ${dimTop - 4} V${dimTop + 4}`}
+                      {...STROKE}
+                    />
+                    <path
+                      data-dim
+                      pathLength={1}
+                      strokeDasharray="1"
+                      d={`M${dimRight} ${ct} V${cb} M${dimRight - 4} ${ct} H${dimRight + 4} M${dimRight - 4} ${cb} H${dimRight + 4}`}
+                      {...STROKE}
+                    />
+                  </g>
+                </svg>
+
+                <div key={composition.id} data-composition className="absolute inset-0">
+                  {composition.placed.map((piece) => (
+                    <div
+                      key={piece.src}
+                      data-piece
+                      className="absolute shadow-[0_1px_1px_rgba(22,21,19,0.10),0_12px_18px_-12px_rgba(22,21,19,0.45)]"
+                      style={{
+                        left: left(piece.x),
+                        top: top(piece.y),
+                        width: `${(piece.w / VIEW.w) * 100}%`,
+                        height: `${(piece.h / VIEW.h) * 100}%`,
+                      }}
+                    >
+                      <Image
+                        src={piece.src}
+                        alt={piece.alt}
+                        fill
+                        sizes="(min-width: 1024px) 14vw, 25vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  ))}
+
+                  <DimLabel x={CENTER_X} y={dimTop - 8}>
+                    {`${Math.round(cr - cl)} cm`}
+                  </DimLabel>
+                  <DimLabel x={dimRight + 9} y={(ct + cb) / 2} vertical>
+                    {`${Math.round(cb - ct)} cm`}
+                  </DimLabel>
+                </div>
+
+                <DimLabel x={-18} y={(AXIS_Y + WALL.h) / 2} vertical>
+                  Eixo 150 cm
                 </DimLabel>
-                <DimLabel x={dimRight + 9} y={(ct + cb) / 2} vertical>
-                  {`${Math.round(cb - ct)} cm`}
+                <DimLabel x={WALL.w + 18} y={WALL.h / 2} vertical>
+                  Pé-direito 280 cm
+                </DimLabel>
+                <DimLabel x={CENTER_X} y={WALL.h + 24}>
+                  Sofá 220 cm
                 </DimLabel>
               </div>
-
-              <DimLabel x={-18} y={(AXIS_Y + WALL.h) / 2} vertical>
-                Eixo 150 cm
-              </DimLabel>
-              <DimLabel x={WALL.w + 18} y={WALL.h / 2} vertical>
-                Pé-direito 280 cm
-              </DimLabel>
-              <DimLabel x={CENTER_X} y={WALL.h + 24}>
-                Sofá 220 cm
-              </DimLabel>
             </div>
 
-            <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-[#C8C4BA] pt-3 font-tight text-[12px] leading-snug tracking-[-0.01em] text-[#161513]/60">
+            <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-[#C8C4BA] pt-2.5 font-tight text-[12px] leading-snug tracking-[-0.01em] text-[#161513]/60">
               <span aria-live="polite" className="text-[#161513]">
                 {composition.caption}
               </span>
