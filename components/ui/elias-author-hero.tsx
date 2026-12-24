@@ -987,7 +987,7 @@ const AuthorIntro = () => {
       />
 
       <m.p
-        className='ea-intro-description text-ea-muted font-light'
+        className='ea-intro-description text-ea-muted hidden font-light md:block'
         initial={{ opacity: 0, transform: 'translateY(10px)' }}
         animate={started ? { opacity: 1, transform: 'translateY(0px)' } : undefined}
         transition={reveal(reduceMotion, start + 0.55, 0.9)}
@@ -2407,6 +2407,12 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   max-width: 260px;
   font-size: 15px;
   line-height: 1.55;
+}
+
+@media (max-width: 767px) {
+  .ea-intro-description {
+    display: none !important;
+  }
 }
 
 .ea-book {
