@@ -940,6 +940,11 @@ export default function ConcreteHallTransition({
     const walkthroughOverlay = walkthroughOverlayRef.current;
     if (!root || !track || !stage || !canvas || !walkthroughOverlay) return;
 
+    const probe = document.createElement("canvas");
+    const probeGl = probe.getContext("webgl2") || probe.getContext("webgl");
+    if (!probeGl) return;
+    probeGl.getExtension("WEBGL_lose_context")?.loseContext();
+
     if (!walkthroughRef.current) {
       walkthroughRef.current = new DoorWalkthroughController();
     }
@@ -1007,8 +1012,13 @@ export default function ConcreteHallTransition({
         powerPreference: "high-performance",
       });
     } catch {
-      renderer = null;
+      return;
     }
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost, false);
 
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
     const scene = new THREE.Scene();
@@ -1746,6 +1756,7 @@ export default function ConcreteHallTransition({
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
       canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("webglcontextlost", onContextLost, false);
       canvas.classList.remove("is-door-hover");
       walkthrough.reset(camera);
       disposables.forEach((d) => d.dispose());
