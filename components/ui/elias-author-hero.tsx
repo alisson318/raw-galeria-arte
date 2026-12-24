@@ -947,7 +947,7 @@ const AuthorIntro = () => {
   return (
     <div className='ea-intro'>
       <m.p
-        className='ea-intro-roles text-ea-ink font-medium uppercase'
+        className='ea-intro-roles text-ea-ink font-medium uppercase max-md:text-[clamp(9px,2.7vw,11px)] max-md:whitespace-nowrap'
         initial={WRITTEN.hidden}
         animate={started ? WRITTEN.shown : undefined}
         transition={reveal(reduceMotion, start, 0.9)}
@@ -2461,11 +2461,14 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 
   .ea-figure {
+    flex: 1 1 0%;
+    min-height: 0;
+    max-height: 48svh;
     margin-bottom: -16px;
   }
 
   .ea-figure::after {
-    height: 100cqw;
+    height: min(100cqw, 48svh);
     margin-top: 8cqw;
     background:
       linear-gradient(180deg, rgba(244, 243, 239, 0.14) 0%, rgba(22, 21, 19, 0.08) 100%),
@@ -2489,9 +2492,20 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
 
   .ea-portrait {
     left: -16cqw;
-    height: 120cqw;
+    height: min(120cqw, 48svh);
+    max-height: 48svh;
     bottom: 0;
+    object-fit: contain;
     filter: drop-shadow(0 10px 18px rgba(22, 21, 19, 0.22));
+  }
+
+  .ea-intro-roles {
+    flex-wrap: nowrap;
+    justify-content: center;
+    white-space: nowrap;
+    font-size: clamp(9px, 2.7vw, 11px);
+    gap: 0.55em;
+    letter-spacing: 0.14em;
   }
 
   .ea-intro-headline {

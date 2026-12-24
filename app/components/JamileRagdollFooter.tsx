@@ -1186,9 +1186,9 @@ export default function JamileRagdollFooter() {
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 pt-24 select-none">
-        <div className="mx-auto w-full max-w-7xl px-8 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-6 md:px-8 lg:px-16">
           <p className="text-[11px] tracking-[0.28em] text-zinc-400 uppercase">MARINGÁ · PR</p>
-          <h2 className="mt-4 text-6xl leading-none font-medium tracking-tight md:text-8xl">ATÉ LOGO.</h2>
+          <h2 className="mt-4 whitespace-nowrap text-[clamp(2.2rem,11vw,3.4rem)] leading-none font-medium tracking-tight md:text-8xl">ATÉ LOGO.</h2>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-zinc-400">
             Curadoria autoral, obras originais e projetos sob medida.
           </p>
