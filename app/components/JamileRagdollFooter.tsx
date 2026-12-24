@@ -6,6 +6,7 @@ import Matter from "matter-js";
 const SRC_W = 1080;
 const SRC_H = 1920;
 const COLLIDER = 0.86;
+const TOUCH_HIT_RADIUS = 28;
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const IMPACT_FACE = "/assets/jamile-rig/cabeca-impacto.png";
 const IMPACT_FRAMES = 38;
@@ -417,14 +418,18 @@ export default function JamileRagdollFooter() {
       engine.gravity.y = 0.55;
 
       const bodies: Record<string, Matter.Body> = {};
+      const bodyHalfExtents: Record<string, { hw: number; hh: number }> = {};
       for (const part of RIG) {
         const cx = part.x + part.w / 2;
         const cy = part.y + part.h / 2;
+        const bw = Math.max(8, part.w * scale * COLLIDER);
+        const bh = Math.max(8, part.h * scale * COLLIDER);
+        bodyHalfExtents[part.id] = { hw: bw * 0.5, hh: bh * 0.5 };
         const body = Matter.Bodies.rectangle(
           toX(cx),
           toY(cy),
-          Math.max(8, part.w * scale * COLLIDER),
-          Math.max(8, part.h * scale * COLLIDER),
+          bw,
+          bh,
           {
             density: part.density,
             friction: 0.85,
@@ -477,6 +482,7 @@ export default function JamileRagdollFooter() {
       let bumper: { x: number; y: number; spin: number; frame: number } | null = null;
       let dragConstraint: Matter.Constraint | null = null;
       let dragPointerId: number | null = null;
+      let dragTouchId: number | null = null;
       const watched: HTMLImageElement[] = [];
 
       const paintSlot = (el: HTMLDivElement, spec: (typeof RAW_FRAMES)[number], box: { w: number; h: number }, slot: number) => {
@@ -699,13 +705,58 @@ export default function JamileRagdollFooter() {
       let pointerScreenX = 0;
       let pointerScreenY = 0;
 
-      const pointerPoint = (event: PointerEvent) => {
-        const rect = stage.getBoundingClientRect();
-        pointerScreenX = event.clientX;
-        pointerScreenY = event.clientY;
-        const worldX = (event.clientX - rect.left) + camX;
-        const worldY = (event.clientY - rect.top) + camY;
+      const clientToWorld = (clientX: number, clientY: number) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = rect.width > 0 ? width / rect.width : 1;
+        const scaleY = rect.height > 0 ? height / rect.height : 1;
+        pointerScreenX = clientX;
+        pointerScreenY = clientY;
+        const worldX = (clientX - rect.left) * scaleX + camX;
+        const worldY = (clientY - rect.top) * scaleY + camY;
         return { x: worldX, y: worldY };
+      };
+
+      const findRagdollBody = (pos: { x: number; y: number }, tolerance: number) => {
+        const bodyList = Object.values(bodies);
+        const exactHits = Matter.Query.point(bodyList, pos);
+        const exactBody = exactHits[exactHits.length - 1];
+        if (exactBody) {
+          return {
+            body: exactBody,
+            pointB: { x: pos.x - exactBody.position.x, y: pos.y - exactBody.position.y },
+          };
+        }
+        if (tolerance <= 0) return null;
+
+        let bestBody: Matter.Body | null = null;
+        let bestDist = tolerance;
+        let bestPointB = { x: 0, y: 0 };
+
+        for (const body of bodyList) {
+          const ext = bodyHalfExtents[body.label];
+          if (!ext) continue;
+          const dx = pos.x - body.position.x;
+          const dy = pos.y - body.position.y;
+          const cos = Math.cos(-body.angle);
+          const sin = Math.sin(-body.angle);
+          const localX = dx * cos - dy * sin;
+          const localY = dx * sin + dy * cos;
+          const clampedX = Math.max(-ext.hw, Math.min(ext.hw, localX));
+          const clampedY = Math.max(-ext.hh, Math.min(ext.hh, localY));
+          const dist = Math.hypot(localX - clampedX, localY - clampedY);
+          if (dist <= bestDist) {
+            bestDist = dist;
+            bestBody = body;
+            const worldCos = Math.cos(body.angle);
+            const worldSin = Math.sin(body.angle);
+            bestPointB = {
+              x: clampedX * worldCos - clampedY * worldSin,
+              y: clampedX * worldSin + clampedY * worldCos,
+            };
+          }
+        }
+
+        return bestBody ? { body: bestBody, pointB: bestPointB } : null;
       };
 
       let windowDragListenersAttached = false;
@@ -728,17 +779,39 @@ export default function JamileRagdollFooter() {
         window.removeEventListener("blur", releaseDrag);
       };
 
+      let windowTouchListenersAttached = false;
+      const attachWindowTouchListeners = () => {
+        if (windowTouchListenersAttached) return;
+        windowTouchListenersAttached = true;
+        window.addEventListener("touchmove", onTouchMove, { passive: false });
+        window.addEventListener("touchend", onTouchEnd, true);
+        window.addEventListener("touchcancel", onTouchEnd, true);
+        window.addEventListener("blur", releaseDrag);
+      };
+      const detachWindowTouchListeners = () => {
+        if (!windowTouchListenersAttached) return;
+        windowTouchListenersAttached = false;
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", onTouchEnd, true);
+        window.removeEventListener("touchcancel", onTouchEnd, true);
+        window.removeEventListener("blur", releaseDrag);
+      };
+
       const releaseDrag = (event?: Event) => {
         void event;
         detachWindowDragListeners();
+        detachWindowTouchListeners();
+        canvas.style.touchAction = "";
+        dragPointerId = null;
+        dragTouchId = null;
         if (!dragConstraint) return;
         impactFaceTimer = IMPACT_FRAMES;
         Matter.Composite.remove(engine.world, dragConstraint);
         dragConstraint = null;
-        dragPointerId = null;
       };
 
       const onPointerMove = (e: PointerEvent) => {
+        if (e.pointerType === "touch") return;
         if (dragConstraint && e.pointerType === "mouse" && e.buttons === 0) {
           releaseDrag(e);
           return;
@@ -746,7 +819,7 @@ export default function JamileRagdollFooter() {
         if (!dragConstraint) return;
         if (dragPointerId !== null && e.pointerId !== dragPointerId) return;
         if (e.cancelable) e.preventDefault();
-        const pos = pointerPoint(e);
+        const pos = clientToWorld(e.clientX, e.clientY);
         if (dragConstraint.pointA) {
           dragConstraint.pointA.x = pos.x;
           dragConstraint.pointA.y = pos.y;
@@ -754,20 +827,20 @@ export default function JamileRagdollFooter() {
       };
 
       const onPointerDown = (event: PointerEvent) => {
+        if (event.pointerType === "touch") return;
         if (dragConstraint) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
-        const pos = pointerPoint(event);
-        const hits = Matter.Query.point(Object.values(bodies), pos);
-        const body = hits[hits.length - 1];
-        if (!body) return;
+        const pos = clientToWorld(event.clientX, event.clientY);
+        const hit = findRagdollBody(pos, 0);
+        if (!hit) return;
         if (event.cancelable) event.preventDefault();
         play();
         impactFaceTimer = IMPACT_FRAMES;
         dragPointerId = event.pointerId;
         dragConstraint = Matter.Constraint.create({
           pointA: { x: pos.x, y: pos.y },
-          bodyB: body,
-          pointB: { x: pos.x - body.position.x, y: pos.y - body.position.y },
+          bodyB: hit.body,
+          pointB: hit.pointB,
           stiffness: 0.18,
           damping: 0.12,
           length: 0,
@@ -777,12 +850,57 @@ export default function JamileRagdollFooter() {
         attachWindowDragListeners();
       };
 
+      const onTouchStart = (event: TouchEvent) => {
+        if (dragConstraint) return;
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        const pos = clientToWorld(touch.clientX, touch.clientY);
+        const hit = findRagdollBody(pos, TOUCH_HIT_RADIUS);
+        if (!hit) return;
+        if (event.cancelable) event.preventDefault();
+        canvas.style.touchAction = "none";
+        play();
+        impactFaceTimer = IMPACT_FRAMES;
+        dragTouchId = touch.identifier;
+        dragConstraint = Matter.Constraint.create({
+          pointA: { x: pos.x, y: pos.y },
+          bodyB: hit.body,
+          pointB: hit.pointB,
+          stiffness: 0.18,
+          damping: 0.12,
+          length: 0,
+          render: { visible: false },
+        });
+        Matter.Composite.add(engine.world, dragConstraint);
+        attachWindowTouchListeners();
+      };
+
+      const onTouchMove = (event: TouchEvent) => {
+        if (!dragConstraint || dragTouchId === null) return;
+        const touch = Array.from(event.touches).find((item) => item.identifier === dragTouchId);
+        if (!touch) return;
+        if (event.cancelable) event.preventDefault();
+        const pos = clientToWorld(touch.clientX, touch.clientY);
+        if (dragConstraint.pointA) {
+          dragConstraint.pointA.x = pos.x;
+          dragConstraint.pointA.y = pos.y;
+        }
+      };
+
+      const onTouchEnd = (event: TouchEvent) => {
+        if (dragTouchId === null) return;
+        const stillActive = Array.from(event.touches).some((item) => item.identifier === dragTouchId);
+        if (!stillActive) releaseDrag(event);
+      };
+
       const wind = () => {
         simFrame += 1;
-        if (dragConstraint?.pointA && dragPointerId !== null) {
-          const rect = stage.getBoundingClientRect();
-          dragConstraint.pointA.x = (pointerScreenX - rect.left) + camX;
-          dragConstraint.pointA.y = (pointerScreenY - rect.top) + camY;
+        if (dragConstraint?.pointA && (dragPointerId !== null || dragTouchId !== null)) {
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = rect.width > 0 ? width / rect.width : 1;
+          const scaleY = rect.height > 0 ? height / rect.height : 1;
+          dragConstraint.pointA.x = (pointerScreenX - rect.left) * scaleX + camX;
+          dragConstraint.pointA.y = (pointerScreenY - rect.top) * scaleY + camY;
         }
 
         const tronco = bodies.tronco;
@@ -948,6 +1066,10 @@ export default function JamileRagdollFooter() {
         canvas.addEventListener("pointercancel", releaseDrag);
         canvas.addEventListener("mouseup", releaseDrag);
         canvas.addEventListener("blur", releaseDrag);
+        canvas.addEventListener("touchstart", onTouchStart, { passive: false });
+        canvas.addEventListener("touchmove", onTouchMove, { passive: false });
+        canvas.addEventListener("touchend", onTouchEnd);
+        canvas.addEventListener("touchcancel", onTouchEnd);
       }
 
       const observer = new IntersectionObserver(
@@ -988,7 +1110,13 @@ export default function JamileRagdollFooter() {
         canvas.removeEventListener("pointercancel", releaseDrag);
         canvas.removeEventListener("mouseup", releaseDrag);
         canvas.removeEventListener("blur", releaseDrag);
+        canvas.removeEventListener("touchstart", onTouchStart);
+        canvas.removeEventListener("touchmove", onTouchMove);
+        canvas.removeEventListener("touchend", onTouchEnd);
+        canvas.removeEventListener("touchcancel", onTouchEnd);
         detachWindowDragListeners();
+        detachWindowTouchListeners();
+        canvas.style.touchAction = "";
         if (running) Matter.Runner.stop(runner);
         Matter.World.clear(engine.world, false);
         Matter.Engine.clear(engine);
@@ -1052,12 +1180,12 @@ export default function JamileRagdollFooter() {
         ))}
         <canvas
           ref={canvasRef}
-          className="absolute inset-0 h-full w-full"
+          className="absolute inset-0 h-full w-full select-none"
           aria-label="Jamile Elias, boneca articulada. Arraste para interagir."
         />
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 pt-24">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 pt-24 select-none">
         <div className="mx-auto w-full max-w-7xl px-8 lg:px-16">
           <p className="text-[11px] tracking-[0.28em] text-zinc-400 uppercase">MARINGÁ · PR</p>
           <h2 className="mt-4 text-6xl leading-none font-medium tracking-tight md:text-8xl">ATÉ LOGO.</h2>
@@ -1068,7 +1196,7 @@ export default function JamileRagdollFooter() {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-7xl flex-col gap-2 px-8 py-6 text-[10px] tracking-[0.18em] text-zinc-500 uppercase sm:flex-row sm:items-center sm:justify-between lg:px-16">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-7xl flex-col gap-2 px-8 py-6 text-[10px] tracking-[0.18em] text-zinc-500 uppercase select-none sm:flex-row sm:items-center sm:justify-between lg:px-16">
         <span>© 2026 RAW Galeria de Arte</span>
         <span>Jamile Elias</span>
       </div>
