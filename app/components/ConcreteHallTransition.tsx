@@ -900,7 +900,7 @@ const CHT_CSS = `
 .cht-root *, .cht-root *::before, .cht-root *::after { box-sizing: border-box; }
 .cht-track { position: relative; width: 100%; }
 .cht-stage {
-  position: sticky; top: 0; width: 100%; height: 100svh; overflow: hidden;
+  position: sticky; top: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
   background: #EDE5DA;
 }
 .cht-canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; max-width: none; display: block; pointer-events: auto; cursor: default; }
@@ -1774,7 +1774,7 @@ export default function ConcreteHallTransition({
       <div
         ref={trackRef}
         className="cht-track"
-        style={{ height: `${scrollLength * 100}svh` }}
+        style={{ height: `${scrollLength * 100}dvh` }}
       >
         <div ref={stageRef} className="cht-stage">
           <canvas

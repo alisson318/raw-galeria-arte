@@ -114,15 +114,15 @@ const PBT_CSS = `
 .pbt-root { position: relative; width: 100%; background: var(--pbt-paper, #000000); }
 .pbt-track { position: relative; width: 100%; }
 .pbt-underlay {
-  position: sticky; top: 0; z-index: 1; width: 100%; min-height: 100svh;
+  position: sticky; top: 0; z-index: 1; width: 100%; min-height: 100vh; min-height: 100dvh;
 }
 .pbt-cover-track {
   position: absolute; inset: 0 0 auto 0; z-index: 10; width: 100%;
   pointer-events: none;
 }
 .pbt-stage {
-  position: sticky; top: 0; width: 100%; height: 100svh; overflow: hidden;
-  background: transparent; pointer-events: none;
+  position: sticky; top: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
+  background: var(--pbt-paper, #000000); pointer-events: none;
 }
 .pbt-canvas {
   position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%;
@@ -276,6 +276,8 @@ export default function PaperBurnTransition({
 
       root.setAttribute("data-nav-tone", burn >= 0.45 ? underlayTone : overlayTone);
 
+      stage.style.background = burn <= 0.001 ? "var(--pbt-paper, #000000)" : "transparent";
+
       overlayEl.style.opacity = finished ? "0" : heroFade.toFixed(3);
       overlayEl.style.visibility = finished || heroFade <= 0.001 ? "hidden" : "visible";
       overlayEl.style.pointerEvents =
@@ -423,7 +425,7 @@ export default function PaperBurnTransition({
     };
   }, [scrollLength, holdLength, overlayTone, underlayTone, paperColor, interactiveOverlay]);
 
-  const initialTrackSvh = (scrollLength + Math.max(0, holdLength)) * 100;
+  const initialTrackDvh = (scrollLength + Math.max(0, holdLength)) * 100;
 
   return (
     <div
@@ -436,7 +438,7 @@ export default function PaperBurnTransition({
       <div
         ref={trackRef}
         className="pbt-track"
-        style={{ height: `${initialTrackSvh}svh` }}
+        style={{ height: `${initialTrackDvh}dvh` }}
       >
         <div ref={underlayRef} className="pbt-underlay">
           {children}
@@ -444,7 +446,7 @@ export default function PaperBurnTransition({
         <div
           ref={coverTrackRef}
           className="pbt-cover-track"
-          style={{ height: `${initialTrackSvh}svh` }}
+          style={{ height: `${initialTrackDvh}dvh` }}
         >
           <div ref={stageRef} className="pbt-stage">
             <canvas ref={canvasRef} className="pbt-canvas" aria-hidden="true" />
